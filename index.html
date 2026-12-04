@@ -41,6 +41,7 @@ header .seg{display:inline-flex}header .seg button{border-radius:0}header .seg b
 .sh-set{margin:4px 8px;padding:8px;border:1px solid var(--line);border-radius:8px;font-size:12px;color:var(--mut)}.sh-set input{width:100%;margin:6px 0}.sh-row{display:flex;gap:6px}
 #pickPanel.pw-n{width:min(460px,calc(100vw - 16px))}#pickPanel.pw-m{width:min(640px,calc(100vw - 16px))}#pickPanel.pw-w{width:min(860px,calc(100vw - 16px))}#pickPanel.pw-f{width:calc(100vw - 16px);max-height:88vh}
 .sh-drag{margin:4px 8px;padding:9px 10px;border:1px dashed var(--btnh);border-radius:8px;cursor:grab;color:var(--fg);font-size:13px;user-select:none}.sh-drag:active{cursor:grabbing}.sh-note{padding:4px 10px 8px;color:var(--mut);font-size:11px;max-width:330px;line-height:1.35}#shareMenu small{color:var(--mut)}
+#ovNames{color:var(--warn);font-size:12px;max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#cmpType{margin-right:10px}
 header.c1 .lbl.a{display:none}header.c2 .lbl.b{display:none}header.c2 .grp{padding:0 7px}header.c3 .lbl{display:none}header.c3 .szbox input{width:60px}header.c4 .grp{padding:0 4px}header.c4 .szbox{display:none}header.c4 .grp.grow{flex-basis:90px}header.c5 button{padding-left:6px;padding-right:6px}header.c5 .grp{gap:3px;padding:0 3px}header.c5 .grp.grow{flex-basis:60px}header.c5 #typeSel{max-width:62px}
 .brand{font-weight:700;letter-spacing:.5px;margin-right:4px}
 .brand small{color:var(--mut);font-weight:400}
@@ -346,7 +347,7 @@ body.mui #status.flash{pointer-events:none;position:fixed;left:50%;transform:tra
 </head>
 <body>
 <header>
-  <div class="brand">DXF <small>+PDF · v4.9.1</small></div>
+  <div class="brand">DXF <small>+PDF · v4.9.2</small></div>
   <!-- открыть -->
   <span class="grp">
     <span class="mwrap"><button id="btnOpen" title="Открыть папку или файлы">📂 <span class="lbl a">Открыть</span> ▾</button>
@@ -392,7 +393,8 @@ body.mui #status.flash{pointer-events:none;position:fixed;left:50%;transform:tra
 <div id="status"></div>
 <div id="mtBar" hidden></div>
 <div id="cmpBar" hidden><span id="cmpInfo"></span><span class="sp"></span>
-  <label>Показать <select id="cmpFilter"><option value="">все</option><option value="chg">всё, что менялось</option><option value="diff">≠ отличаются</option><option value="geo">≈ пересохранены, геометрия та же</option><option value="name">имя изменено</option><option value="ren">⇢ переименованы</option><option value="new">нов — нет там</option><option value="same">= одинаковые</option></select></label>
+  <span class="seg" id="cmpType" title="Какие файлы сравнивать и показывать: только развёртки DXF, только чертежи PDF или все вместе"><button data-t="dxf">DXF</button><button data-t="pdf">PDF</button><button data-t="">вместе</button></span>
+  <label>Показать <select id="cmpFilter"><option value="">все</option><option value="chg">всё, что менялось</option><option value="diff">≠ отличаются</option><option value="geo">≈ пересохранены, геометрия та же</option><option value="name">имя изменено</option><option value="ren">⇢ переименованы</option><option value="new">только здесь — нет пары там</option><option value="same">= одинаковые</option></select></label>
   <label title="«Показать: все» — пары файлов в строку: здесь | отличие | там"><input type="checkbox" id="cmp2Chk"> две панели</label>
   <button id="cmpOnlyBtn"></button><button id="cmpEnd" title="Закончить сравнение">✕</button></div>
 <div id="selBar" hidden><span id="selInfo"></span><button id="selGo">Сравнить рядом</button><button id="selClear">✕</button></div>
@@ -451,6 +453,7 @@ body.mui #status.flash{pointer-events:none;position:fixed;left:50%;transform:tra
   </div>
   <div id="ovBar" hidden>
     <span id="ovPaths"><span class="ovk"><i class="ova"></i><span id="ovNa"></span></span><span class="ovk"><i class="ovb"></i><span id="ovNb"></span></span></span>
+    <span id="ovNames" hidden></span>
     <span id="ovRes"></span>
     <span class="xfbox"><button id="ovPrev" title="Предыдущее отличие ( , )">‹</button><span id="ovNum"></span><button id="ovNext" title="Следующее отличие ( . )">›</button></span>
     <button id="ovListBtn" title="Все отличия словами — клик по строке приближает это место">Список отличий ▾</button>
@@ -514,7 +517,7 @@ body.mui #status.flash{pointer-events:none;position:fixed;left:50%;transform:tra
 </div>
 <div id="chkList" class="pop" hidden style="top:96px"></div>
 <div id="pickPanel" class="pop" hidden>
-  <div class="pp-h"><b id="pickTitle">Сравнить с…</b><span class="sp"></span><button id="pickFile" title="Любой DXF — с сервера, из архива, с диска">Файл с диска…</button><button id="pickClose">✕</button></div>
+  <div class="pp-h"><b id="pickTitle">Сравнить с…</b><span class="sp"></span><button id="pickDir" title="Выбрать папку (сервер, архив, старый заказ) — её файлы добавятся в список, сверху самые похожие">📁 Папка с диска…</button><button id="pickFile" title="Любой DXF — с сервера, из архива, с диска">Файл с диска…</button><button id="pickClose">✕</button></div>
   <div class="pp-row"><span id="pickFor" class="pk-for"></span></div>
   <div class="pp-row"><input id="pickQ" type="search" placeholder="Поиск по имени или папке" style="flex:1"></div>
   <div id="pickInfo" class="pp-empty"></div>
@@ -877,6 +880,8 @@ body.mui #status.flash{pointer-events:none;position:fixed;left:50%;transform:tra
 <li>Пока идёт проверка содержимого, значки полупрозрачные, вверху — «проверка N / M».</li>
 <li><b>Клик по значку</b> посередине строки (или по файлу справа) — открыть обе версии рядом; для двух DXF — сразу сравнение контуров. У «нов» для DXF — список похожих деталей, чтобы выбрать пару вручную.</li>
 <li>Сравнивать можно с любой папкой — и с вложенной (заказ ↔ его «Старое»), и с самой открытой: например, когда версии DXF одной детали лежат в одной папке. <b>Файл сам с собой не сравнивается никогда</b> — ему подбирается другой файл с тем же обозначением. В «Сравнить с…» для детали этот же файл тоже не предлагается.</li>
+<li><b>DXF · PDF · вместе</b> в строке сравнения — какие файлы сравнивать и показывать (тот же выбор, что «Все / DXF / PDF» на верхней панели; список «Только там» тоже по нему).</li>
+<li>Значок <b>«здесь»</b> — файл есть только в открытой папке, пары с таким обозначением там нет. К дате файла это отношения не имеет: файл может быть и старше.</li>
 <li><b>Показать</b> — фильтр: например «всё, что менялось». В отфильтрованном виде (и если снять галочку <b>две панели</b>) — обычная сетка, значок стоит в углу миниатюры и тоже открывает сравнение по клику.</li>
 <li>Если перед «Сравнить» в списке был выделен файл, его сравнение откроется сразу — даже если там он лежит под другим номером (программа сначала найдёт его, потом откроет).</li>
 <li><kbd>←</kbd> <kbd>→</kbd> в просмотре — к следующей паре <b>того же вида</b>: открыта пара PDF — листаются только пары PDF, открыта пара DXF — только DXF. <b>✕</b> в строке сравнения (или <kbd>Esc</kbd> в списке) — закончить.</li>
@@ -887,7 +892,7 @@ body.mui #status.flash{pointer-events:none;position:fixed;left:50%;transform:tra
 <li>Чтобы листать только чертежи, выберите тип <b>PDF</b> рядом с фильтром.</li>
 <li>Клик по значку посередине строки — оба чертежа рядом: слева из А, справа из Б. <kbd>←</kbd> <kbd>→</kbd> — следующая / предыдущая пара.</li>
 <li><b>🔒</b> — общий масштаб и сдвиг, и листы многостраничных PDF листаются вместе (<kbd>PgDn</kbd> / <kbd>PgUp</kbd> — лист 2 слева и лист 2 справа). Без 🔒 каждое окно само по себе.</li>
-<li>Номера, которые есть только в одной папке, в паре не участвуют: в списке у них значок «нов» или «только там».</li>
+<li>Номера, которые есть только в одной папке, в паре не участвуют: в списке у них значок «здесь» (есть только здесь) или «только там».</li>
 </ol>
 <p>Два PDF рядом без сравнения папок:</p>
 <ul>
@@ -903,6 +908,8 @@ body.mui #status.flash{pointer-events:none;position:fixed;left:50%;transform:tra
 <h3>Как выбрать две детали</h3>
 <ul>
 <li>Ширина окна «Сравнить с…» / «Рядом с…» — ⚙: узкое, среднее, широкое (по умолчанию) или во всю ширину экрана.</li>
+<li><b>📁 Папка с диска…</b> в окне «Сравнить с…» / «Рядом с…» — выбрать любую папку (сервер, архив, старый заказ): её файлы добавятся в список, сверху самые похожие (DXF — по габариту и длине контуров, PDF — по номеру). Удобно искать старую версию детали, не открывая архив целиком.</li>
+<li>В сравнении контуров, если имена файлов разные, вверху жёлтая пометка <b>«⚠ имена разные»</b> — что именно отличается (обозначение, количество, толщина…); наведите — оба имени полностью.</li>
 <li><b>✕ закрыть просмотр</b> во время сравнения — сравнение заканчивается полностью; файл потом откроется один. Чтобы снова увидеть обе детали рядом: <b>⇆ Сравнить с…</b> (<kbd>V</kbd>) — пара, которую сравнивали последней, стоит в списке первой со значком ↺, один клик. В сравнении папок — клик по значку посередине строки.</li>
 <li><b>⇆ Сравнить с…</b> в просмотре или <kbd>V</kbd> (в сетке — для выделенного файла): список других DXF, <b>сверху похожие по размеру</b> («размер совпал», «размер близок» — это только подсказка, не вывод), поиск, <b>Файл с диска…</b> — любой DXF откуда угодно. Номера и имена могут быть любыми.</li>
 <li>Через сравнение папок — клик по значку ≠ ≈ имя ⇢.</li>
@@ -2883,7 +2890,7 @@ function renderLog(){
     `Проверено ${done} из ${items.length}. Файлы проверяются, когда их миниатюры появляются на экране, или кнопкой «Проверить все файлы».`;
 }
 $('btnLog').onclick=()=>openLog();
-const APP_VERSION='4.9.1',APP_DATE='27.11.2026';   // подставляются при сборке из шапки (head.part); VERSION в sw.js — та же
+const APP_VERSION='4.9.2',APP_DATE='04.12.2026';   // подставляются при сборке из шапки (head.part); VERSION в sw.js — та же
 $('verSet').textContent='Версия '+APP_VERSION+' от '+APP_DATE;
 $('setLog').onclick=()=>{$('setPanel').hidden=true;openLog();};
 $('noteBox').addEventListener('click',e=>{if(e.target.id==='noteBox')$('noteBox').hidden=true;});
@@ -5238,7 +5245,7 @@ async function cmpDeep(C){
   }
   C.deep=null;updCmp();if(CMP&&CMP.filter)applyFilter();else if(CMP)scheduleCmpRows();
 }
-const CMP_TXT={same:'=',name:'имя',geo:'≈',diff:'≠',ren:'⇢',new:'нов'};
+const CMP_TXT={same:'=',name:'имя',geo:'≈',diff:'≠',ren:'⇢',new:'здесь'};   // new — файл есть только здесь (пары там нет), к дате отношения не имеет
 const CMP_WORD={same:'одинаковые',name:'имя изменено',geo:'пересохранён',diff:'отличается',ren:'переименован',new:'только здесь',only:'только там'};
 /* коротко — чем отличается пара (под значком в средней колонке) */
 function cmpShort(a,c){
@@ -5275,7 +5282,7 @@ function cmpRows(fr,cur){
     row.appendChild(mid(c.st,tip,c.b||it.type==='dxf'?()=>cmpOpenFor(it):null,c.pend&&CMP.deep,cmpShort(it,c)));
     row.appendChild(c.b?bTile(c.b):ph('нет в '+W));fr.appendChild(row);
   }
-  const only=CMP.onlyB.filter(b=>!CMP.scope||true);
+  const tyF=$('typeSel').value,only=CMP.onlyB.filter(b=>!tyF||b.type===tyF);
   if(only.length){const h=document.createElement('div');h.className='cmpsec';h.textContent='Есть только в '+W+': '+only.length;fr.appendChild(h);
     for(const b of only){const row=document.createElement('div');row.className='cmprow';row.appendChild(ph('нет здесь'));
       row.appendChild(mid('only','Есть только в '+W+' — клик: открыть',()=>{showSet([b],0);VW.cmp={a:b,b:b,manual:true};VW.set=[b];updateBar();if(!docked())setFull(true);}));
@@ -5299,14 +5306,15 @@ function updCmp(){
   const n={same:0,name:0,geo:0,diff:0,ren:0,new:0};for(const c of CMP.map.values())n[c.st]++;
   $('cmpInfo').innerHTML='';const s=document.createElement('span');
   const part=(k,t)=>n[k]?' · <b>'+CMP_TXT[k]+' '+n[k]+'</b> '+t:'';
-  s.innerHTML=(part('same','одинаковые')+part('name','имя изменено')+part('geo','пересохранены')+part('diff','отличаются')+part('ren','переименованы')+part('new','новые')).slice(3)+
+  s.innerHTML=(part('same','одинаковые')+part('name','имя изменено')+part('geo','пересохранены')+part('diff','отличаются')+part('ren','переименованы')+part('new','только здесь')).slice(3)+
     (CMP.deep?' · <i>проверка '+CMP.deep.done+' / '+CMP.deep.n+'…</i>':'');
   const P=document.createElement('div');P.id='cmpPaths';P.innerHTML='<div><span class="cpk">здесь:</span> <b></b></div><div><span class="cpk">там:</span> <b></b></div>';
   const bb=P.querySelectorAll('b');bb[0].textContent=cmpHere();bb[1].textContent=CMP.path||CMP.name;
   if(CMP.filter||SET.cmp2===false)$('cmpInfo').appendChild(P);   // две панели — пути над колонками, здесь только итог
   $('cmpInfo').appendChild(s);
   const tot=document.createElement('span');tot.className='cmptot';tot.textContent='сравнивается: здесь '+CMP.map.size+', там '+CMP.items.length;$('cmpInfo').insertBefore(tot,s);
-  $('cmpOnlyBtn').textContent='Только там: '+CMP.onlyB.length;$('cmpOnlyBtn').disabled=!CMP.onlyB.length;
+  {const tyF=$('typeSel').value,nOnly=CMP.onlyB.filter(b=>!tyF||b.type===tyF).length;$('cmpOnlyBtn').textContent='Только там: '+nOnly;$('cmpOnlyBtn').disabled=!nOnly;}
+  for(const b of $('cmpType').children)b.classList.toggle('on',b.dataset.t===$('typeSel').value);
   if(document.querySelector('#grid.cmp2')&&!CMP.deep)scheduleCmpRows();
 }
 function dirOfP(x){   // папка файла: полный путь, если известен (сравнение папок), иначе от открытой папки
@@ -5353,6 +5361,8 @@ async function ovStart(M,keepView){
   $('ovNa').textContent=(over?'красным, только в: ':'слева: ')+dirOfP(a)+(over?' / '+a.name:'');$('ovNa').parentNode.title='Слева / красным — «'+a.path+'»';
   $('ovNb').textContent=(over?'зелёным, только в: ':'справа: ')+dirOfP(b)+(over?' / '+b.name:'');$('ovNb').parentNode.title='Справа / зелёным — «'+b.path+'»';
   $('ovMode').textContent=OV.mode==='over'?'Две панели':'Наложение';
+  {const ch=nameChanges(a,b),N=$('ovNames');N.hidden=!ch.length;   // разные имена — видно сразу, что сравниваются не «те же» файлы
+    if(ch.length){N.textContent='⚠ имена разные: '+ch.map(x=>x.k==='name'?'другое имя':PART_N[x.k]+' '+x.to+' / '+x.from).join(' · ');N.title='Слева: '+a.name+'\nСправа: '+b.name;}}
   $('ovTol').value=String(SET.tol);$('ovRes').className='';$('ovRes').textContent=again?'Пересчитываю…':'Сравниваю…';$('ovNum').textContent='';
   updateBar();
   let da,db;try{[da,db]=await Promise.all([getDoc(a),getDoc(b)]);}catch(e){if(OV&&OV.tok===tok)$('ovRes').textContent='Файл не открылся';return;}
@@ -5514,7 +5524,7 @@ function pickRender(){
   for(const r of rows){const d=document.createElement('div');d.className='pk';
     const sg=PICK.sig.get(r.it.key),dir=r.it.path.includes('/')?r.it.path.slice(0,r.it.path.lastIndexOf('/')):'';
     d.innerHTML='<span class="pn"></span><span class="ps"></span><span class="pd"></span>';
-    d.querySelector('.pn').textContent=(r.last?'↺ ':'')+r.it.name;d.querySelector('.pd').textContent=(r.last?'сравнивали последним · ':'')+(r.other?'⇆ ':'')+dir;
+    d.querySelector('.pn').textContent=(r.last?'↺ ':'')+r.it.name;d.querySelector('.pd').textContent=(r.last?'сравнивали последним · ':'')+(r.disk?'📁 ':'')+(r.other?'⇆ ':'')+dir;
     if(r.pdf){d.querySelector('.ps').innerHTML=r.sc>=1?'<b>тот же номер</b>':r.sc>0.75?'номер похож':'';d.title=r.it.path;}
     else{d.querySelector('.ps').innerHTML=sg?('≈ '+Math.round(sg[1])+' × '+Math.round(sg[0])+(r.sc>=0.995?'<br><b>размер совпал</b>':r.sc>0.85?'<br>размер близок':'')):'…';
     d.title=r.it.path+'\nГабарит вдоль осей детали (поворот в файле не важен) и длина контуров: '+(sg?fmt(sg[2]):'?')+' мм';}
@@ -5525,6 +5535,24 @@ function pickClose(){PICK.tok++;$('pickPanel').hidden=true;}
 $('vWith').onclick=()=>pickOpen();
 $('pickClose').onclick=pickClose;$('pickQ').oninput=pickRender;
 $('pickFile').onclick=()=>$('pickInput').click();
+/* 📁 Папка с диска: файлы выбранной папки (сервер, архив, старый заказ) добавляются в список «Сравнить с… / Рядом с…» и сортируются по похожести */
+async function pickAddFiles(files,name){
+  const a=PICK.a;if(!a)return;const tok=PICK.tok,re=new RegExp('\\.'+a.type+'$','i');
+  const add=files.filter(x=>re.test(x.file.name)).map(x=>{const it=makeItem(x.file,'с диска/'+x.path,null,'с диска');it.h=x.h||null;return it;}).filter(it=>!physSame(a,it)&&!PICK.list.some(r=>r.it===it||physSame(r.it,it)));   // те же файлы, что уже в списке, не дублируем
+  if(!add.length){flash('В папке «'+name+'» нет новых '+a.type.toUpperCase()+' — все они уже в списке');return;}
+  const rows=add.map(it=>({it,sc:a.type==='pdf'?pickDesigScore(a,it):-1,disk:true,pdf:a.type==='pdf'}));PICK.list=PICK.list.concat(rows);pickRender();
+  olog('info','«'+(a.type==='pdf'?'Рядом с':'Сравнить с')+'…»: добавлена папка «'+name+'» — '+add.length+' '+a.type.toUpperCase());
+  if(a.type==='pdf'){$('pickInfo').textContent='Добавлено из «'+name+'»: '+add.length+' — сверху с тем же номером';return;}
+  const sa=PICK.sa||await pickSig(a);PICK.sa=sa;let n=0;
+  for(const r of rows){if(tok!==PICK.tok||$('pickPanel').hidden)return;r.sc=pickScore(sa,await pickSig(r.it));n++;
+    if(n%8===0||n===rows.length){$('pickInfo').textContent=n<rows.length?'Папка «'+name+'»: подбираю похожие '+n+' / '+rows.length+'…':'Добавлено из «'+name+'»: '+rows.length+' DXF — сверху самые похожие по габариту';pickRender();}}
+}
+$('pickDir').onclick=async()=>{if(!PICK.a)return;
+  if(window.showDirectoryPicker){let h;try{h=await showDirectoryPicker({id:'pickdir',mode:'read'});}catch(e){if(e&&e.name!=='AbortError')flash('Папка не выбрана: '+errTxt(e));return;}
+    const out=[];try{await walkTop(h,out,' (для «Сравнить с…»)',true);}catch(e){flash('Папка «'+h.name+'» не читается: '+errTxt(e));return;}
+    await pickAddFiles(out,h.name);return;}
+  const inp=document.createElement('input');inp.type='file';inp.webkitdirectory=true;inp.onchange=()=>{const fs=[...inp.files];if(!fs.length)return;
+    pickAddFiles(fs.map(f=>({file:f,path:f.webkitRelativePath||f.name})),(fs[0].webkitRelativePath||'').split('/')[0]||'папка');};inp.click();};
 $('pickInput').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const it=makeItem(f,'с диска/'+f.name,null,'с диска');pickGo(it);};
 function cmpOpenFor(a){
   const c=CMP&&CMP.map.get(a);if(!c)return;
@@ -5606,6 +5634,7 @@ $('inCmp').onchange=e=>{const fs=[...e.target.files];const root=fs.length&&fs[0]
 $('cmpEnd').onclick=cmpEnd;
 $('cmp2Chk').checked=SET.cmp2!==false;$('cmp2Chk').onchange=e=>{SET.cmp2=e.target.checked;saveSet();applyFilter();};
 $('cmpFilter').onchange=e=>{if(CMP){CMP.filter=e.target.value;applyFilter();}};
+for(const b of $('cmpType').children)b.onclick=()=>{$('typeSel').value=b.dataset.t;$('typeSel').dispatchEvent(new Event('change'));updCmp();};   // DXF / PDF / вместе — тот же выбор, что «Все» на панели
 $('cmpOnlyBtn').onclick=()=>{
   const P=$('onlyPanel');P.hidden=!P.hidden;if(P.hidden||!CMP)return;
   $('onlyTitle').textContent='Есть только в «'+CMP.name+'»';const L=$('onlyList');L.textContent='';

@@ -3062,7 +3062,7 @@ async function cmpDeep(C){
   }
   C.deep=null;updCmp();if(CMP&&CMP.filter)applyFilter();else if(CMP)scheduleCmpRows();
 }
-const CMP_TXT={same:'=',name:'имя',geo:'≈',diff:'≠',ren:'⇢',new:'нов'};
+const CMP_TXT={same:'=',name:'имя',geo:'≈',diff:'≠',ren:'⇢',new:'здесь'};   // new — файл есть только здесь (пары там нет), к дате отношения не имеет
 const CMP_WORD={same:'одинаковые',name:'имя изменено',geo:'пересохранён',diff:'отличается',ren:'переименован',new:'только здесь',only:'только там'};
 /* коротко — чем отличается пара (под значком в средней колонке) */
 function cmpShort(a,c){
@@ -3099,7 +3099,7 @@ function cmpRows(fr,cur){
     row.appendChild(mid(c.st,tip,c.b||it.type==='dxf'?()=>cmpOpenFor(it):null,c.pend&&CMP.deep,cmpShort(it,c)));
     row.appendChild(c.b?bTile(c.b):ph('нет в '+W));fr.appendChild(row);
   }
-  const only=CMP.onlyB.filter(b=>!CMP.scope||true);
+  const tyF=$('typeSel').value,only=CMP.onlyB.filter(b=>!tyF||b.type===tyF);
   if(only.length){const h=document.createElement('div');h.className='cmpsec';h.textContent='Есть только в '+W+': '+only.length;fr.appendChild(h);
     for(const b of only){const row=document.createElement('div');row.className='cmprow';row.appendChild(ph('нет здесь'));
       row.appendChild(mid('only','Есть только в '+W+' — клик: открыть',()=>{showSet([b],0);VW.cmp={a:b,b:b,manual:true};VW.set=[b];updateBar();if(!docked())setFull(true);}));
@@ -3123,14 +3123,15 @@ function updCmp(){
   const n={same:0,name:0,geo:0,diff:0,ren:0,new:0};for(const c of CMP.map.values())n[c.st]++;
   $('cmpInfo').innerHTML='';const s=document.createElement('span');
   const part=(k,t)=>n[k]?' · <b>'+CMP_TXT[k]+' '+n[k]+'</b> '+t:'';
-  s.innerHTML=(part('same','одинаковые')+part('name','имя изменено')+part('geo','пересохранены')+part('diff','отличаются')+part('ren','переименованы')+part('new','новые')).slice(3)+
+  s.innerHTML=(part('same','одинаковые')+part('name','имя изменено')+part('geo','пересохранены')+part('diff','отличаются')+part('ren','переименованы')+part('new','только здесь')).slice(3)+
     (CMP.deep?' · <i>проверка '+CMP.deep.done+' / '+CMP.deep.n+'…</i>':'');
   const P=document.createElement('div');P.id='cmpPaths';P.innerHTML='<div><span class="cpk">здесь:</span> <b></b></div><div><span class="cpk">там:</span> <b></b></div>';
   const bb=P.querySelectorAll('b');bb[0].textContent=cmpHere();bb[1].textContent=CMP.path||CMP.name;
   if(CMP.filter||SET.cmp2===false)$('cmpInfo').appendChild(P);   // две панели — пути над колонками, здесь только итог
   $('cmpInfo').appendChild(s);
   const tot=document.createElement('span');tot.className='cmptot';tot.textContent='сравнивается: здесь '+CMP.map.size+', там '+CMP.items.length;$('cmpInfo').insertBefore(tot,s);
-  $('cmpOnlyBtn').textContent='Только там: '+CMP.onlyB.length;$('cmpOnlyBtn').disabled=!CMP.onlyB.length;
+  {const tyF=$('typeSel').value,nOnly=CMP.onlyB.filter(b=>!tyF||b.type===tyF).length;$('cmpOnlyBtn').textContent='Только там: '+nOnly;$('cmpOnlyBtn').disabled=!nOnly;}
+  for(const b of $('cmpType').children)b.classList.toggle('on',b.dataset.t===$('typeSel').value);
   if(document.querySelector('#grid.cmp2')&&!CMP.deep)scheduleCmpRows();
 }
 function dirOfP(x){   // папка файла: полный путь, если известен (сравнение папок), иначе от открытой папки
@@ -3177,6 +3178,8 @@ async function ovStart(M,keepView){
   $('ovNa').textContent=(over?'красным, только в: ':'слева: ')+dirOfP(a)+(over?' / '+a.name:'');$('ovNa').parentNode.title='Слева / красным — «'+a.path+'»';
   $('ovNb').textContent=(over?'зелёным, только в: ':'справа: ')+dirOfP(b)+(over?' / '+b.name:'');$('ovNb').parentNode.title='Справа / зелёным — «'+b.path+'»';
   $('ovMode').textContent=OV.mode==='over'?'Две панели':'Наложение';
+  {const ch=nameChanges(a,b),N=$('ovNames');N.hidden=!ch.length;   // разные имена — видно сразу, что сравниваются не «те же» файлы
+    if(ch.length){N.textContent='⚠ имена разные: '+ch.map(x=>x.k==='name'?'другое имя':PART_N[x.k]+' '+x.to+' / '+x.from).join(' · ');N.title='Слева: '+a.name+'\nСправа: '+b.name;}}
   $('ovTol').value=String(SET.tol);$('ovRes').className='';$('ovRes').textContent=again?'Пересчитываю…':'Сравниваю…';$('ovNum').textContent='';
   updateBar();
   let da,db;try{[da,db]=await Promise.all([getDoc(a),getDoc(b)]);}catch(e){if(OV&&OV.tok===tok)$('ovRes').textContent='Файл не открылся';return;}
@@ -3338,7 +3341,7 @@ function pickRender(){
   for(const r of rows){const d=document.createElement('div');d.className='pk';
     const sg=PICK.sig.get(r.it.key),dir=r.it.path.includes('/')?r.it.path.slice(0,r.it.path.lastIndexOf('/')):'';
     d.innerHTML='<span class="pn"></span><span class="ps"></span><span class="pd"></span>';
-    d.querySelector('.pn').textContent=(r.last?'↺ ':'')+r.it.name;d.querySelector('.pd').textContent=(r.last?'сравнивали последним · ':'')+(r.other?'⇆ ':'')+dir;
+    d.querySelector('.pn').textContent=(r.last?'↺ ':'')+r.it.name;d.querySelector('.pd').textContent=(r.last?'сравнивали последним · ':'')+(r.disk?'📁 ':'')+(r.other?'⇆ ':'')+dir;
     if(r.pdf){d.querySelector('.ps').innerHTML=r.sc>=1?'<b>тот же номер</b>':r.sc>0.75?'номер похож':'';d.title=r.it.path;}
     else{d.querySelector('.ps').innerHTML=sg?('≈ '+Math.round(sg[1])+' × '+Math.round(sg[0])+(r.sc>=0.995?'<br><b>размер совпал</b>':r.sc>0.85?'<br>размер близок':'')):'…';
     d.title=r.it.path+'\nГабарит вдоль осей детали (поворот в файле не важен) и длина контуров: '+(sg?fmt(sg[2]):'?')+' мм';}
@@ -3349,6 +3352,24 @@ function pickClose(){PICK.tok++;$('pickPanel').hidden=true;}
 $('vWith').onclick=()=>pickOpen();
 $('pickClose').onclick=pickClose;$('pickQ').oninput=pickRender;
 $('pickFile').onclick=()=>$('pickInput').click();
+/* 📁 Папка с диска: файлы выбранной папки (сервер, архив, старый заказ) добавляются в список «Сравнить с… / Рядом с…» и сортируются по похожести */
+async function pickAddFiles(files,name){
+  const a=PICK.a;if(!a)return;const tok=PICK.tok,re=new RegExp('\\.'+a.type+'$','i');
+  const add=files.filter(x=>re.test(x.file.name)).map(x=>{const it=makeItem(x.file,'с диска/'+x.path,null,'с диска');it.h=x.h||null;return it;}).filter(it=>!physSame(a,it)&&!PICK.list.some(r=>r.it===it||physSame(r.it,it)));   // те же файлы, что уже в списке, не дублируем
+  if(!add.length){flash('В папке «'+name+'» нет новых '+a.type.toUpperCase()+' — все они уже в списке');return;}
+  const rows=add.map(it=>({it,sc:a.type==='pdf'?pickDesigScore(a,it):-1,disk:true,pdf:a.type==='pdf'}));PICK.list=PICK.list.concat(rows);pickRender();
+  olog('info','«'+(a.type==='pdf'?'Рядом с':'Сравнить с')+'…»: добавлена папка «'+name+'» — '+add.length+' '+a.type.toUpperCase());
+  if(a.type==='pdf'){$('pickInfo').textContent='Добавлено из «'+name+'»: '+add.length+' — сверху с тем же номером';return;}
+  const sa=PICK.sa||await pickSig(a);PICK.sa=sa;let n=0;
+  for(const r of rows){if(tok!==PICK.tok||$('pickPanel').hidden)return;r.sc=pickScore(sa,await pickSig(r.it));n++;
+    if(n%8===0||n===rows.length){$('pickInfo').textContent=n<rows.length?'Папка «'+name+'»: подбираю похожие '+n+' / '+rows.length+'…':'Добавлено из «'+name+'»: '+rows.length+' DXF — сверху самые похожие по габариту';pickRender();}}
+}
+$('pickDir').onclick=async()=>{if(!PICK.a)return;
+  if(window.showDirectoryPicker){let h;try{h=await showDirectoryPicker({id:'pickdir',mode:'read'});}catch(e){if(e&&e.name!=='AbortError')flash('Папка не выбрана: '+errTxt(e));return;}
+    const out=[];try{await walkTop(h,out,' (для «Сравнить с…»)',true);}catch(e){flash('Папка «'+h.name+'» не читается: '+errTxt(e));return;}
+    await pickAddFiles(out,h.name);return;}
+  const inp=document.createElement('input');inp.type='file';inp.webkitdirectory=true;inp.onchange=()=>{const fs=[...inp.files];if(!fs.length)return;
+    pickAddFiles(fs.map(f=>({file:f,path:f.webkitRelativePath||f.name})),(fs[0].webkitRelativePath||'').split('/')[0]||'папка');};inp.click();};
 $('pickInput').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const it=makeItem(f,'с диска/'+f.name,null,'с диска');pickGo(it);};
 function cmpOpenFor(a){
   const c=CMP&&CMP.map.get(a);if(!c)return;
@@ -3430,6 +3451,7 @@ $('inCmp').onchange=e=>{const fs=[...e.target.files];const root=fs.length&&fs[0]
 $('cmpEnd').onclick=cmpEnd;
 $('cmp2Chk').checked=SET.cmp2!==false;$('cmp2Chk').onchange=e=>{SET.cmp2=e.target.checked;saveSet();applyFilter();};
 $('cmpFilter').onchange=e=>{if(CMP){CMP.filter=e.target.value;applyFilter();}};
+for(const b of $('cmpType').children)b.onclick=()=>{$('typeSel').value=b.dataset.t;$('typeSel').dispatchEvent(new Event('change'));updCmp();};   // DXF / PDF / вместе — тот же выбор, что «Все» на панели
 $('cmpOnlyBtn').onclick=()=>{
   const P=$('onlyPanel');P.hidden=!P.hidden;if(P.hidden||!CMP)return;
   $('onlyTitle').textContent='Есть только в «'+CMP.name+'»';const L=$('onlyList');L.textContent='';

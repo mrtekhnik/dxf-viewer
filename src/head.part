@@ -38,6 +38,7 @@ header .seg{display:inline-flex}header .seg button{border-radius:0}header .seg b
 .sh-set{margin:4px 8px;padding:8px;border:1px solid var(--line);border-radius:8px;font-size:12px;color:var(--mut)}.sh-set input{width:100%;margin:6px 0}.sh-row{display:flex;gap:6px}
 #pickPanel.pw-n{width:min(460px,calc(100vw - 16px))}#pickPanel.pw-m{width:min(640px,calc(100vw - 16px))}#pickPanel.pw-w{width:min(860px,calc(100vw - 16px))}#pickPanel.pw-f{width:calc(100vw - 16px);max-height:88vh}
 .sh-drag{margin:4px 8px;padding:9px 10px;border:1px dashed var(--btnh);border-radius:8px;cursor:grab;color:var(--fg);font-size:13px;user-select:none}.sh-drag:active{cursor:grabbing}.sh-note{padding:4px 10px 8px;color:var(--mut);font-size:11px;max-width:330px;line-height:1.35}#shareMenu small{color:var(--mut)}
+#ovNames{color:var(--warn);font-size:12px;max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#cmpType{margin-right:10px}
 header.c1 .lbl.a{display:none}header.c2 .lbl.b{display:none}header.c2 .grp{padding:0 7px}header.c3 .lbl{display:none}header.c3 .szbox input{width:60px}header.c4 .grp{padding:0 4px}header.c4 .szbox{display:none}header.c4 .grp.grow{flex-basis:90px}header.c5 button{padding-left:6px;padding-right:6px}header.c5 .grp{gap:3px;padding:0 3px}header.c5 .grp.grow{flex-basis:60px}header.c5 #typeSel{max-width:62px}
 .brand{font-weight:700;letter-spacing:.5px;margin-right:4px}
 .brand small{color:var(--mut);font-weight:400}
@@ -343,7 +344,7 @@ body.mui #status.flash{pointer-events:none;position:fixed;left:50%;transform:tra
 </head>
 <body>
 <header>
-  <div class="brand">DXF <small>+PDF · v4.9.1</small></div>
+  <div class="brand">DXF <small>+PDF · v4.9.2</small></div>
   <!-- открыть -->
   <span class="grp">
     <span class="mwrap"><button id="btnOpen" title="Открыть папку или файлы">📂 <span class="lbl a">Открыть</span> ▾</button>
@@ -389,7 +390,8 @@ body.mui #status.flash{pointer-events:none;position:fixed;left:50%;transform:tra
 <div id="status"></div>
 <div id="mtBar" hidden></div>
 <div id="cmpBar" hidden><span id="cmpInfo"></span><span class="sp"></span>
-  <label>Показать <select id="cmpFilter"><option value="">все</option><option value="chg">всё, что менялось</option><option value="diff">≠ отличаются</option><option value="geo">≈ пересохранены, геометрия та же</option><option value="name">имя изменено</option><option value="ren">⇢ переименованы</option><option value="new">нов — нет там</option><option value="same">= одинаковые</option></select></label>
+  <span class="seg" id="cmpType" title="Какие файлы сравнивать и показывать: только развёртки DXF, только чертежи PDF или все вместе"><button data-t="dxf">DXF</button><button data-t="pdf">PDF</button><button data-t="">вместе</button></span>
+  <label>Показать <select id="cmpFilter"><option value="">все</option><option value="chg">всё, что менялось</option><option value="diff">≠ отличаются</option><option value="geo">≈ пересохранены, геометрия та же</option><option value="name">имя изменено</option><option value="ren">⇢ переименованы</option><option value="new">только здесь — нет пары там</option><option value="same">= одинаковые</option></select></label>
   <label title="«Показать: все» — пары файлов в строку: здесь | отличие | там"><input type="checkbox" id="cmp2Chk"> две панели</label>
   <button id="cmpOnlyBtn"></button><button id="cmpEnd" title="Закончить сравнение">✕</button></div>
 <div id="selBar" hidden><span id="selInfo"></span><button id="selGo">Сравнить рядом</button><button id="selClear">✕</button></div>
@@ -448,6 +450,7 @@ body.mui #status.flash{pointer-events:none;position:fixed;left:50%;transform:tra
   </div>
   <div id="ovBar" hidden>
     <span id="ovPaths"><span class="ovk"><i class="ova"></i><span id="ovNa"></span></span><span class="ovk"><i class="ovb"></i><span id="ovNb"></span></span></span>
+    <span id="ovNames" hidden></span>
     <span id="ovRes"></span>
     <span class="xfbox"><button id="ovPrev" title="Предыдущее отличие ( , )">‹</button><span id="ovNum"></span><button id="ovNext" title="Следующее отличие ( . )">›</button></span>
     <button id="ovListBtn" title="Все отличия словами — клик по строке приближает это место">Список отличий ▾</button>
@@ -511,7 +514,7 @@ body.mui #status.flash{pointer-events:none;position:fixed;left:50%;transform:tra
 </div>
 <div id="chkList" class="pop" hidden style="top:96px"></div>
 <div id="pickPanel" class="pop" hidden>
-  <div class="pp-h"><b id="pickTitle">Сравнить с…</b><span class="sp"></span><button id="pickFile" title="Любой DXF — с сервера, из архива, с диска">Файл с диска…</button><button id="pickClose">✕</button></div>
+  <div class="pp-h"><b id="pickTitle">Сравнить с…</b><span class="sp"></span><button id="pickDir" title="Выбрать папку (сервер, архив, старый заказ) — её файлы добавятся в список, сверху самые похожие">📁 Папка с диска…</button><button id="pickFile" title="Любой DXF — с сервера, из архива, с диска">Файл с диска…</button><button id="pickClose">✕</button></div>
   <div class="pp-row"><span id="pickFor" class="pk-for"></span></div>
   <div class="pp-row"><input id="pickQ" type="search" placeholder="Поиск по имени или папке" style="flex:1"></div>
   <div id="pickInfo" class="pp-empty"></div>

@@ -15,9 +15,12 @@ async def main():
     await pg.screenshot(path='s_tree.png')
     await pg.evaluate("$(SET.layout==='list'?'btnGrid':'btnList').click()"); await pg.wait_for_timeout(1200); await pg.screenshot(path='s_tree_expl.png')
     await pg.locator('.tr.all').click(); await pg.wait_for_timeout(500); print('all:', await pg.locator('#grid .tile').count())
-    pg2=await b.new_page(viewport={'width':390,'height':800},is_mobile=True,has_touch=True)
+    # телефон: в Chrome 158 выбор папки через <input webkitdirectory> в узком окне виснет — папка кладётся в OPFS и открывается как с диска
+    import sys; sys.path.insert(0,'/tmp/claude-0/t'); from cmpx import JS_PUT,collect
+    b2=await p.chromium.launch(executable_path='/usr/bin/google-chrome'); pg2=await b2.new_page(viewport={'width':390,'height':800},is_mobile=True,has_touch=True)
     await pg2.add_init_script("try{const s=JSON.parse(localStorage.getItem('dxfv.set')||'{}');if(s.click===undefined){s.click='1';localStorage.setItem('dxfv.set',JSON.stringify(s))}}catch(e){}")
-    await pg2.goto('file:///home/claude/dxf-viewer.html'); await pg2.set_input_files('#inFolder','tree/Изделие 320'); await pg2.wait_for_timeout(1000)
+    await pg2.goto('http://localhost:8765/dxf-viewer/'); await pg2.wait_for_timeout(800)
+    await pg2.evaluate(JS_PUT,['Изделие 320',collect('tree/Изделие 320')]); await pg2.evaluate("(async()=>{const r=await navigator.storage.getDirectory();window.rememberRoot=async()=>null;await openDirHandle(await r.getDirectoryHandle('Изделие 320'));})()"); await pg2.wait_for_timeout(1500)
     print('mobile tree visible before:', await pg2.is_visible('#tree')); await pg2.tap('#mHMenu'); await pg2.wait_for_timeout(300); await pg2.tap('#btnTree'); await pg2.wait_for_timeout(300)
     print('after tap:', await pg2.is_visible('#tree')); await pg2.screenshot(path='s_tree_m.png')
     await pg2.locator('.tr', has_text='03 Крышка').tap(); await pg2.wait_for_timeout(500)

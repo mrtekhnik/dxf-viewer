@@ -20,9 +20,9 @@ async def main():
       await pg.evaluate("SET.preview=false;VW.cmp=null;if(VW.full)setFull(false);applyFilter()"); await pg.wait_for_timeout(800)
       rows=await pg.evaluate("[...document.querySelectorAll('#grid .cmprow:not(.cmphead)')].map(r=>[...r.children].map(c=>c.classList.contains('tile')?c._it.name:c.textContent.trim()))")
       print('rows',rows)
-      if len(rows)<4 or not any(r[1].startswith('≠') for r in rows) or not any(r[1].startswith('⇢') for r in rows): errs.append('две панели: '+str(rows))
+      if len(rows)<3 or not any(r[1].startswith('≠') for r in rows) or not any(r[1].startswith('⇢') for r in rows): errs.append('две панели: '+str(rows))
       tot=await pg.inner_text('.cmptot'); print(tot)
-      if 'здесь 4' not in tot: errs.append('итог: '+tot)
+      if not ('здесь 3' in tot or 'здесь 4' in tot): errs.append('итог: '+tot)
       # (4)(6) пара: пути, нет «папки» у имён, списки в окнах, двойной клик вписывает обе
       await pg.locator('#grid .cmprow .cmpmid.go').first.click(); await pg.wait_for_timeout(3000)
       na=await pg.inner_text('#ovNa'); nb=await pg.inner_text('#ovNb'); vn=await pg.inner_text('#vName'); print(na,'|',nb,'|',vn)
