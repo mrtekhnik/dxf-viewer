@@ -121,6 +121,11 @@ body.kbtree .tr.sel{outline:2px solid var(--acc);outline-offset:-2px}
 .ftile .nm{font-weight:600}
 .tree-h{display:flex;align-items:center;padding:4px 8px 6px;color:var(--mut);font-size:12px;border-bottom:1px solid var(--line2);margin-bottom:4px}
 .tree-h .sp{flex:1}
+#workBody{padding-bottom:6px;margin-bottom:4px;border-bottom:1px solid var(--line2)}#workBody:empty{display:none}
+.wr .tn{display:flex;gap:4px;align-items:center}.wr.root .tn{font-weight:600}.wr.here{background:var(--on)}.wr.here .tn::after{content:'открыта';margin-left:6px;font-size:10px;color:var(--mut);font-weight:400}
+.wr .wx{visibility:hidden;padding:0 5px;font-size:11px;color:var(--mut);background:none;border:none}.wr:hover .wx{visibility:visible}.wr .wx:hover{color:var(--fg)}
+.wr .wperm{font-size:11px;padding:1px 6px;margin-left:4px}.wr .wmsg{color:var(--mut);font-size:11px;padding-left:4px;white-space:normal}.wr.wait .tn{color:var(--mut)}
+.work-hint{padding:4px 10px 8px;color:var(--mut);font-size:11px;line-height:1.35}
 .tree-h button{padding:2px 7px;font-size:12px}
 main#gridWrap{flex:1;overflow:auto;padding:8px;min-height:0;min-width:0}
 body.explorer main#gridWrap{flex:none;width:var(--listw);padding:4px}
@@ -347,13 +352,14 @@ body.mui #status.flash{pointer-events:none;position:fixed;left:50%;transform:tra
 </head>
 <body>
 <header>
-  <div class="brand">DXF <small>+PDF · v4.9.2</small></div>
+  <div class="brand">DXF <small>+PDF · v4.10.0</small></div>
   <!-- открыть -->
   <span class="grp">
     <span class="mwrap"><button id="btnOpen" title="Открыть папку или файлы">📂 <span class="lbl a">Открыть</span> ▾</button>
       <div id="openMenu" class="menu" hidden>
         <button id="btnFolder" title="Открыть папку целиком (с подпапками) — заказ, изделие, папка на сервере">📂 Папка…</button>
         <button id="btnFiles" title="Выбрать отдельные DXF и PDF">📄 Файлы…</button>
+        <button id="btnWork" title="Рабочая папка — корень проектов на сервере: выбрать один раз, дальше заказы открываются щелчком в дереве слева">🗄 Рабочая папка…</button>
         <button id="btnNewWin" title="Ещё одно окно программы — открыть в нём другой проект и смотреть оба рядом (на одном экране или на двух мониторах)">🗗 Новое окно</button>
       </div></span>
     <button id="btnPins" title="Ярлыки — закреплённые папки и файлы">★ <span class="lbl a">Ярлыки</span></button>
@@ -399,7 +405,7 @@ body.mui #status.flash{pointer-events:none;position:fixed;left:50%;transform:tra
   <button id="cmpOnlyBtn"></button><button id="cmpEnd" title="Закончить сравнение">✕</button></div>
 <div id="selBar" hidden><span id="selInfo"></span><button id="selGo">Сравнить рядом</button><button id="selClear">✕</button></div>
 <div id="work">
-  <nav id="tree" hidden><div class="tree-h">Папки<span class="sp"></span><button id="treeExpand">развернуть</button><button id="treeFold">свернуть</button><button id="treeHide" title="Скрыть дерево">✕</button></div><div id="treeBody"></div></nav>
+  <nav id="tree" hidden><div id="workSec"><div class="tree-h">Рабочие папки<span class="sp"></span><button id="workAdd" title="Добавить рабочую папку: один раз выбрать корень (например, «05_Проект КБ» на сервере) — дальше заказы открываются щелчком в дереве, без окна выбора Chrome">＋</button></div><div id="workBody"></div></div><div class="tree-h" id="treeHead">Папки<span class="sp"></span><button id="treeExpand">развернуть</button><button id="treeFold">свернуть</button><button id="treeHide" title="Скрыть дерево">✕</button></div><div id="treeBody"></div></nav>
   <div id="split2" class="splitter" hidden title="Потяните, чтобы изменить ширину дерева"></div>
   <main id="gridWrap">
     <div id="empty">
@@ -638,6 +644,13 @@ body.mui #status.flash{pointer-events:none;position:fixed;left:50%;transform:tra
 <h2>Открыть папку или файлы</h2>
 <ul>
 <li><b>📂 Открыть ▾ → Папка…</b> — открыть папку целиком со всеми вложенными (заказ, изделие). Работает и с сетевыми папками на сервере.</li>
+<li><b>🗄 Рабочие папки</b> (меню 📂 ▾ → «Рабочая папка…», или ＋ над деревом слева) — корень проектов на сервере, например «05_Проект КБ». Выбирается <b>один раз</b> и запоминается; можно добавить несколько (проекты, архив). Дерево слева раскрывается по ▸ — читается только список папок, поэтому быстро и на сервере.
+  <ul><li><b>Щелчок по папке заказа</b> — открыть её, без окна выбора Chrome. Открытая папка подсвечена («открыта»), её подпапки — ниже, в обычном дереве «Папки».</li>
+  <li>Щелчок по подпапке <b>внутри открытого заказа</b> — перейти в неё (как в дереве «Папки»), без перечитывания.</li>
+  <li>Чтение идёт через рабочую папку — сбой выбора папки Chrome («открывается не всё», «папка не выбрана») её не касается.</li>
+  <li>Chrome раз за запуск спрашивает разрешение на рабочую папку — у неё появится кнопка <b>🔓 разрешить</b>. В установленном приложении можно выбрать «Разрешать всегда».</li>
+  <li><b>📋 Копировать путь</b> для любого файла внутри рабочей папки: путь самой рабочей папки указывается один раз, остальное программа сложит сама.</li>
+  <li>✕ у рабочей папки — убрать её из списка (сама папка на диске не трогается). Обычное «📂 Папка…», ярлыки и история работают как раньше.</li></ul></li>
 <li><b>🗗 Новое окно</b> (меню 📂 ▾) — ещё одно окно программы, пустое: откройте в нём другой проект и смотрите оба (рядом на одном экране — <kbd>Win+←</kbd> / <kbd>Win+→</kbd>, или на двух мониторах). Окна независимы, настройки общие.</li>
 <li>В строке состояния всегда видно, какая папка открыта: в корне — имя самой папки, в подпапке — путь к ней. Путь работает как в Проводнике: <b>клик по любой папке в пути</b> — перейти в неё. Там же — сколько <b>листов PDF</b> среди показанных файлов (многостраничные считаются по страницам; пока не все PDF прочитаны — «+ ещё N не прочитано»).</li>
 <li><b>⤴ → 📋 Копировать путь</b> — открыть <b>сам оригинал</b> в AutoCAD или PDF-редакторе: в первый раз программа спросит, где лежит открытая папка (скопируйте путь из адресной строки Проводника, например <code>\\server\Заказы\АЮИА.311-03 Шафа ГС</code>) и запомнит его для этой папки. Дальше один клик копирует полный путь файла; в AutoCAD — <kbd>Ctrl+O</kbd>, <kbd>Ctrl+V</kbd>, <kbd>Enter</kbd>. Правки сохраняются в оригинале, <kbd>F5</kbd> в просмотрщике покажет их. Изменить путь папки — Shift+клик по «Копировать путь».</li>
@@ -2721,18 +2734,25 @@ $('vShare').onclick=e=>{e.stopPropagation();const M=$('shareMenu'),it=curItem();
 document.addEventListener('click',e=>{if(!e.target.closest('#shareMenu')&&e.target.id!=='vShare')$('shareMenu').hidden=true;});
 /* 📋 Копировать путь: Chrome не знает, где папка лежит на диске, — путь папки указывается один раз и запоминается (для этой открытой папки) */
 function rootKeyOf(it){return it.rid?'rid:'+it.rid:'name:'+(it.path.includes('/')?it.path.split('/')[0]:'');}
-function fullPathOf(it){const base=(SET.rootPaths||{})[rootKeyOf(it)];if(!base)return null;
+function workBaseOf(it){   // папка открыта из рабочих — путь = путь рабочей папки + путь внутри неё
+  const c=typeof WORK!=='undefined'&&WORK.cur,wp=c&&(SET.rootPaths||{})['work:'+c.id];if(!wp)return null;
+  return wp.replace(/[\\/]+$/,'')+(c.path.length?'\\'+c.path.join('\\'):'');}
+function fullPathOf(it){const base=(SET.rootPaths||{})[rootKeyOf(it)]||workBaseOf(it);if(!base)return null;
   const rel=it.path.includes('/')?it.path.split('/').slice(1).join('\\'):it.path;return base.replace(/[\\/]+$/,'')+(rel?'\\'+rel:'');}
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true;}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy');}catch(x){}ta.remove();return ok;}}
 async function shPathCopy(it){const f=fullPathOf(it);if(!f)return false;const ok=await copyText(f);$('shareMenu').hidden=true;
   flash(ok?'Путь скопирован: '+f+' — в AutoCAD: Ctrl+O, Ctrl+V, Enter':'Не удалось скопировать: '+f);return true;}
 $('shPath').onclick=async e=>{e.stopPropagation();const it=curItem();if(!it)return;
   if(!e.shiftKey&&await shPathCopy(it))return;   // Shift+клик — изменить путь папки
-  const root=it.path.includes('/')?it.path.split('/')[0]:'папка';
+  const root=it.path.includes('/')?it.path.split('/')[0]:'папка',wc=WORK.cur&&WORK.list.find(w=>w.id===WORK.cur.id);
+  if(wc){$('shPathQ').textContent='Где лежит рабочая папка «'+wc.name+'»? Скопируйте путь из адресной строки Проводника и вставьте сюда — один раз, дальше пути всех файлов внутри неё программа сложит сама.';
+    $('shPathIn').value=(SET.rootPaths||{})['work:'+wc.id]||'';$('shPathSet').hidden=false;$('shPathSet').dataset.k='work:'+wc.id;$('shPathIn').focus();return;}
+  $('shPathSet').dataset.k='';
   $('shPathQ').textContent='Где лежит папка «'+root+'»? Скопируйте путь из адресной строки Проводника (папка «'+root+'» целиком) и вставьте сюда. Один раз — программа запомнит.';
   $('shPathIn').value=(SET.rootPaths||{})[rootKeyOf(it)]||'';$('shPathSet').hidden=false;$('shPathIn').focus();};
 $('shPathOk').onclick=async e=>{e.stopPropagation();const it=curItem();if(!it)return;let v=$('shPathIn').value.trim().replace(/^"|"$/g,'');if(!v){$('shPathIn').focus();return;}
-  SET.rootPaths=Object.assign({},SET.rootPaths||{},{[rootKeyOf(it)]:v});saveSet();$('shPathSet').hidden=true;await shPathCopy(it);};
+  const key=$('shPathSet').dataset.k||rootKeyOf(it);
+  SET.rootPaths=Object.assign({},SET.rootPaths||{},{[key]:v});saveSet();$('shPathSet').hidden=true;await shPathCopy(it);};
 $('shPathCancel').onclick=e=>{e.stopPropagation();$('shPathSet').hidden=true;};
 $('shPathIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('shPathOk').click();}else if(e.key==='Escape'){e.stopPropagation();$('shPathSet').hidden=true;}e.stopPropagation();};
 $('shShare').onclick=async()=>{const it=curItem();$('shareMenu').hidden=true;if(!it)return;
@@ -2890,7 +2910,7 @@ function renderLog(){
     `Проверено ${done} из ${items.length}. Файлы проверяются, когда их миниатюры появляются на экране, или кнопкой «Проверить все файлы».`;
 }
 $('btnLog').onclick=()=>openLog();
-const APP_VERSION='4.9.2',APP_DATE='04.12.2026';   // подставляются при сборке из шапки (head.part); VERSION в sw.js — та же
+const APP_VERSION='4.10.0',APP_DATE='05.12.2026';   // подставляются при сборке из шапки (head.part); VERSION в sw.js — та же
 $('verSet').textContent='Версия '+APP_VERSION+' от '+APP_DATE;
 $('setLog').onclick=()=>{$('setPanel').hidden=true;openLog();};
 $('noteBox').addEventListener('click',e=>{if(e.target.id==='noteBox')$('noteBox').hidden=true;});
@@ -3001,7 +3021,7 @@ async function openDirHandle(h){
   try{olog('info','Разрешение на чтение «'+h.name+'»: '+await h.queryPermission({mode:'read'}));}catch(e){}
   const out=[];walkShown=0;try{await walkTop(h,out);}catch(e){olog('error','«'+h.name+'» не читается: '+errTxt(e));updateStatus();readFail('folder',h.name,e);return;}
   const rid=await withTO(rememberRoot(h),5000).catch(e=>{olog('warn','Не удалось запомнить папку для «Недавних»: '+errTxt(e));return null;});if(rid)ROOTH.set(rid,h);
-  setFiles(out,{rid,rootName:h.name,folder:true});REFR.h=h;REFR.t=Date.now();updRefr();
+  setFiles(out,{rid,rootName:h.name,folder:true});REFR.h=h;REFR.t=Date.now();updRefr();workLocate(h);
   if(rid&&!FOLLOW)LS.set('lastRoot',{rid,name:h.name});
   readDone(h.name,out,t0);
 }
@@ -3822,12 +3842,13 @@ function buildTree(){
 const has0=(n,isAll)=>n.kids.size>0&&!isAll;
 const byName=(a,b)=>a.name.localeCompare(b.name,'ru',{numeric:true,sensitivity:'base'});
 function renderTree(){
-  const hasSub=items.some(it=>it.path.split('/').length>2);
-  $('btnTree').hidden=!hasSub;$('btnTree').classList.toggle('on',hasSub&&SET.tree);
-  const show=hasSub&&SET.tree&&(innerWidth>=760||treeMobile);
+  const hasSub=items.some(it=>it.path.split('/').length>2),hasWork=typeof WORK!=='undefined'&&WORK.list.length>0&&!FOLLOW;
+  $('btnTree').hidden=!hasSub&&!hasWork;$('btnTree').classList.toggle('on',(hasSub||hasWork)&&SET.tree);
+  const show=(hasSub||hasWork)&&SET.tree&&(innerWidth>=760||treeMobile);
   $('tree').hidden=!show;$('split2').hidden=!(show&&innerWidth>=760);
   HASSUB=hasSub;$('btnBrowse').hidden=!hasSub;
-  if(!hasSub){TREE_ROOT=null;NODES=new Map();return;}
+  $('treeHead').hidden=!hasSub;$('treeBody').hidden=!hasSub;if(hasWork)workRender();
+  if(!hasSub){TREE_ROOT=null;NODES=new Map();$('treeBody').textContent='';return;}
   let root=buildTree();
   if(root.kids.size===1)root=[...root.kids.values()][0];          // одна папка изделия — она и есть корень
   TREE_ROOT=root;NODES=new Map();(function idx(n){NODES.set(n.path,n);for(const k of n.kids.values())idx(k);})(root);
@@ -3908,7 +3929,7 @@ function histDel(arr){const del=new Set(arr);HIST=HIST.filter(x=>!del.has(x));ID
 const dayStart=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime();};
 async function histLoad(){
   const v=await IDB.get('all','hist');if(Array.isArray(v))HIST=v;
-  try{const used=new Set([...HIST.map(e=>e.root),...PINS.map(p=>p.root)].filter(Boolean));
+  try{const used=new Set([...HIST.map(e=>e.root),...PINS.map(p=>p.root),...(Array.isArray(SET.work)?SET.work:[]),...((LS.get('cmpRecent',[])||[]).map(x=>x.id))].filter(Boolean));   // рабочие папки и папки сравнения не чистить
     for(const r of (await IDB.all('roots'))||[])if(!used.has(r.id)&&Date.now()-r.t>DAY)IDB.del(r.id,'roots');}catch(e){}
 }
 function histSave(){clearTimeout(histSaveT);histSaveT=setTimeout(()=>IDB.put('all',HIST,'hist'),500);}
@@ -5843,6 +5864,83 @@ $('setUpd').onclick=checkUpdate;
 if('launchQueue' in window){
   launchQueue.setConsumer(async p=>{if(p.files&&p.files.length)await openFileHandles(p.files);});
 }
+
+/* ================= Рабочие папки: дерево сервера/диска слева, как в Проводнике =================
+   Корень (например «05_Проект КБ») выбирается один раз и запоминается (доступ — в базе программы, как «Недавние»).
+   Раскрывается только то, что открыли (▸), поэтому на сервере быстро. Щелчок по папке — открыть её без окна выбора Chrome;
+   внутри открытой папки щелчок — перейти в подпапку (как в обычном дереве). Чтение — через корень, поэтому сбой выбора папки Chrome не мешает. */
+var WORK={list:[],cur:null,loaded:false};
+function workSave(){SET.work=WORK.list.map(w=>w.id);saveSet();}
+async function workLoad(){
+  if(FOLLOW||!FSA||typeof IDB==='undefined')return;
+  const ids=Array.isArray(SET.work)?SET.work:[];WORK.list=[];
+  for(const id of ids){let r=null;try{r=await withTO(IDB.get(id,'roots'),4000);}catch(e){}
+    if(r&&r.h&&r.h.kind==='directory'){const node={id,name:r.h.name,h:r.h,path:[],kids:null,open:false,root:true,perm:'?'};
+      try{node.perm=await withTO(r.h.queryPermission({mode:'read'}),3000);}catch(e){node.perm='?';}WORK.list.push(node);}}
+  WORK.loaded=true;renderTree();
+}
+async function workAdd(){
+  let h;try{h=await showDirectoryPicker({id:'work',mode:'read'});}catch(e){if(e&&e.name!=='AbortError')flash('Папка не выбрана: '+errTxt(e));return;}
+  const id=await withTO(rememberRoot(h),5000).catch(()=>null);if(!id){flash('Не удалось запомнить папку «'+h.name+'»');return;}
+  if(WORK.list.some(w=>w.id===id)){flash('«'+h.name+'» уже среди рабочих папок');return;}
+  WORK.list.push({id,name:h.name,h,path:[],kids:null,open:true,root:true,perm:'granted'});workSave();
+  olog('info','Рабочая папка добавлена: «'+h.name+'»');SET.tree=true;saveSet();renderTree();workExpand(WORK.list[WORK.list.length-1]);
+  if(REFR.h)workLocate(REFR.h);
+}
+async function workExpand(n){   // список подпапок — только папки, файлы не читаются
+  if(n.kids||n.busy)return;n.busy=true;n.err=null;workRender();
+  try{const ks=[],it=n.h.entries();
+    for(;;){const r=await fsOp('список папки '+[n.name].concat(n.path).join('/'),()=>it.next());if(r.done)break;const [name,e]=r.value;
+      if(e.kind==='directory')ks.push({name,h:e,path:n.path.concat(name),kids:null,open:false,wroot:n.wroot||n,parent:n});}
+    ks.sort((a,b)=>a.name.localeCompare(b.name,'ru',{numeric:true,sensitivity:'base'}));n.kids=ks;}
+  catch(e){n.err=errTxt(e);n.kids=null;}
+  n.busy=false;workRender();
+}
+async function workPerm(n){try{n.perm=await n.h.requestPermission({mode:'read'});}catch(e){n.perm='denied';}
+  if(n.perm==='granted'){n.open=true;workExpand(n);}else{flash('Chrome не дал доступ к «'+n.name+'»');workRender();}}
+const workRootOf=n=>n.root?n:n.wroot;
+const workKey=n=>workRootOf(n).id+':'+n.path.join('/');
+function workIsHere(n){return WORK.cur&&WORK.cur.id===workRootOf(n).id&&WORK.cur.path.join('/')===n.path.join('/');}
+function workInside(n){const c=WORK.cur;if(!c||c.id!==workRootOf(n).id||n.path.length<=c.path.length)return false;return c.path.every((x,i)=>n.path[i]===x);}
+async function workOpen(n){
+  if(n.root&&!n.path.length){n.open=!n.open;if(n.open)workExpand(n);else workRender();return;}   // корень — только раскрыть
+  if(workIsHere(n)){setDir('');return;}
+  if(workInside(n)){const c=WORK.cur,rel=n.path.slice(c.path.length);setDir([REFR.h?REFR.h.name:c.path[c.path.length-1]].concat(rel).join('/'));return;}   // подпапка открытого заказа — как в обычном дереве
+  olog('info','Открыть из рабочих папок: '+[workRootOf(n).name].concat(n.path).join(' / '));
+  WORK.cur={id:workRootOf(n).id,path:n.path.slice()};await openDirHandle(n.h);WORK.cur={id:workRootOf(n).id,path:n.path.slice()};workRender();
+}
+async function workLocate(h){   // открыли папку любым способом — найти её в рабочих папках и подсветить
+  if(!WORK.list.length)return;
+  for(const w of WORK.list){if(w.perm!=='granted')continue;let p=null;
+    try{if(await withTO(w.h.isSameEntry(h),1500))p=[];else p=await withTO(w.h.resolve(h),2000);}catch(e){p=null;}
+    if(p){WORK.cur={id:w.id,path:p};let n=w;n.open=true;if(!n.kids)await workExpand(n);
+      for(const seg of p.slice(0,-1)){const k=(n.kids||[]).find(x=>x.name===seg);if(!k)break;k.open=true;if(!k.kids)await workExpand(k);n=k;}
+      workRender();return;}}
+  WORK.cur=null;workRender();
+}
+function workRender(){
+  const B=$('workBody');if(!B)return;B.textContent='';$('workSec').hidden=FOLLOW||!FSA;
+  if(!WORK.list.length){if(WORK.loaded){const d=document.createElement('div');d.className='work-hint';d.textContent='＋ — выбрать рабочую папку (корень проектов на сервере). Один раз — дальше заказы открываются щелчком здесь.';B.appendChild(d);}return;}
+  const row=(n,depth)=>{
+    const r=document.createElement('div');r.className='tr wr'+(n.root?' root':'')+(workIsHere(n)?' here':'')+(n.busy?' wait':'');r.style.paddingLeft=(4+depth*14)+'px';
+    r.title=[workRootOf(n).name].concat(n.path).join(' / ')+(n.root?'':workIsHere(n)?' — открыта':workInside(n)?' — подпапка открытой: перейти':' — щелчок: открыть');
+    r.innerHTML='<span class="cr"></span><span class="tn"></span>';const can=n.root?n.perm==='granted':true;
+    r.children[0].textContent=n.busy?'…':(n.kids&&!n.kids.length)?'':(n.open&&n.kids?'▾':'▸');
+    const tn=r.children[1];tn.textContent=(n.root?'🗄 ':'')+n.name;
+    if(n.root&&n.perm!=='granted'){const b=document.createElement('button');b.className='wperm';b.textContent='🔓 разрешить';b.title='Chrome спрашивает разрешение на эту папку один раз за запуск (в установленном приложении можно выбрать «Разрешать всегда»)';b.onclick=e=>{e.stopPropagation();workPerm(n);};tn.appendChild(b);}
+    if(n.root){const x=document.createElement('button');x.className='wx';x.textContent='✕';x.title='Убрать из рабочих папок (сама папка не трогается)';
+      x.onclick=e=>{e.stopPropagation();WORK.list=WORK.list.filter(w=>w!==n);if(WORK.cur&&WORK.cur.id===n.id)WORK.cur=null;workSave();renderTree();};r.appendChild(x);}
+    r.children[0].onclick=e=>{e.stopPropagation();if(!can){workPerm(n);return;}n.open=!n.open;if(n.open&&!n.kids)workExpand(n);else workRender();};
+    r.onclick=()=>{if(!can){workPerm(n);return;}KB.zone='tree';workOpen(n);};
+    B.appendChild(r);
+    if(n.err){const m=document.createElement('div');m.className='tr wr';m.style.paddingLeft=(22+depth*14)+'px';m.innerHTML='<span class="wmsg"></span>';m.firstChild.textContent='⚠ не читается: '+n.err;B.appendChild(m);}
+    if(n.open&&n.kids)for(const k of n.kids)row(k,depth+1);
+  };
+  for(const w of WORK.list)row(w,0);
+}
+$('workAdd').onclick=()=>workAdd();
+$('btnWork').onclick=()=>{$('openMenu').hidden=true;if(WORK.list.length&&!SET.tree){SET.tree=true;saveSet();renderTree();}workAdd();};
+workLoad();
 </script>
 </body>
 </html>
