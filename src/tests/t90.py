@@ -21,6 +21,8 @@ async def main():
       # ⚠ имена разные: 00.02-K1 ⇄ 00.02-K2
       await pg.evaluate("cmpOpenFor(view.find(x=>x.name.includes('00.02-St')));0"); await pg.wait_for_timeout(3000)
       nm=await pg.evaluate("[$('ovNames').hidden,$('ovNames').textContent]"); print('имена',nm)
+      nd=await pg.evaluate("[nameDiffTxt('Короб верхний.dxf','Короб нижний.dxf'),nameChanges({name:'АЮИА.1 Пластина-flat.dxf',type:'pdf'},{name:'АЮИА.1 Пластина.dxf',type:'pdf'}).length]"); print('отличие имён',nd)
+      if nd[0]!='в имени «Короб [верх]ний» / «Короб [ниж]ний»': errs.append('отличие имён: '+str(nd))
       if nm[0] or 'количество' not in nm[1]: errs.append('пометка имён: '+str(nm))
       await pg.click('#vClose'); await pg.wait_for_timeout(300)
       # 📁 папка с диска
