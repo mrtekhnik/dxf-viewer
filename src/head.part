@@ -119,7 +119,7 @@ body.kbtree .tr.sel{outline:2px solid var(--acc);outline-offset:-2px}
 .tree-h{display:flex;align-items:center;padding:4px 8px 6px;color:var(--mut);font-size:12px;border-bottom:1px solid var(--line2);margin-bottom:4px}
 .tree-h .sp{flex:1}
 #workBody{padding-bottom:6px;margin-bottom:4px;border-bottom:1px solid var(--line2)}#workBody:empty{display:none}
-.wr .tn{display:flex;gap:4px;align-items:center}.wr.root .tn{font-weight:600}.wr.here{background:var(--on)}.wr.here .tn::after{content:'открыта';margin-left:6px;font-size:10px;color:var(--mut);font-weight:400}
+.wr .tn{display:flex;gap:4px;align-items:center}.wr.root .tn{font-weight:600}.wr.here{background:var(--on)}.wr.opened .tn{font-weight:600}.wr.opened .tn::after{content:'открыта';margin-left:6px;font-size:10px;color:var(--mut);font-weight:400}
 .wr .wx{visibility:hidden;padding:0 5px;font-size:11px;color:var(--mut);background:none;border:none}.wr:hover .wx{visibility:visible}.wr .wx:hover{color:var(--fg)}
 .wr .wperm{font-size:11px;padding:1px 6px;margin-left:4px}.wr .wmsg{color:var(--mut);font-size:11px;padding-left:4px;white-space:normal}.wr.wait .tn{color:var(--mut)}
 .work-hint{padding:4px 10px 8px;color:var(--mut);font-size:11px;line-height:1.35}
@@ -349,7 +349,7 @@ body.mui #status.flash{pointer-events:none;position:fixed;left:50%;transform:tra
 </head>
 <body>
 <header>
-  <div class="brand">DXF <small>+PDF · v4.10.0</small></div>
+  <div class="brand">DXF <small>+PDF · v4.10.1</small></div>
   <!-- открыть -->
   <span class="grp">
     <span class="mwrap"><button id="btnOpen" title="Открыть папку или файлы">📂 <span class="lbl a">Открыть</span> ▾</button>

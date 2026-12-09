@@ -19,14 +19,25 @@ async def main():
       if await pg.evaluate("JSON.stringify(SET.work)")!='["w1"]': errs.append('не запомнилась')
       await pg.locator('#workBody .wr',has_text='Заказ1').click(); await pg.wait_for_timeout(2000)
       r=await pg.evaluate("[items.map(x=>x.path).sort(),WORK.cur&&WORK.cur.path,document.querySelector('#workBody .wr.here')&&document.querySelector('#workBody .wr.here').textContent,!$('treeBody').hidden]"); print('открыт',r)
-      if len(r[0])!=2 or r[1]!=['Заказ1'] or 'Заказ1' not in str(r[2]) or not r[3]: errs.append('открытие: '+str(r))
+      if len(r[0])!=2 or r[1]!=['Заказ1'] or 'Заказ1' not in str(r[2]) or r[3]: errs.append('открытие: '+str(r))   # второе дерево «Папки» скрыто — всё в рабочем
       # раскрыть открытый заказ и щёлкнуть его подпапку — переход внутри, без перечитывания
       await pg.locator('#workBody .wr',has_text='Заказ1').locator('.cr').click(); await pg.wait_for_timeout(800)
       await pg.evaluate("window._n=0;const f=openDirHandle;window.openDirHandle=async h=>{window._n++;return f(h)};0")
       await pg.locator('#workBody .wr',has_text='PDF').click(); await pg.wait_for_timeout(600)
       r=await pg.evaluate("[curDir,window._n,view.map(x=>x.name)]"); print('подпапка',r)
       if r[0]!='Заказ1/PDF' or r[1]!=0: errs.append('подпапка: '+str(r))
-      await pg.locator('#workBody .wr',has_text='Заказ2').click(); await pg.wait_for_timeout(1800)
+      # переход в подпапку не из дерева (значок папки, путь) — дерево идёт следом
+      await pg.evaluate("setDir('');0"); await pg.wait_for_timeout(300); await pg.evaluate("setDir('Заказ1/PDF');0"); await pg.wait_for_timeout(600)
+      h=await pg.evaluate("[document.querySelector('#workBody .wr.here')&&document.querySelector('#workBody .wr.here').textContent,document.querySelector('#workBody .wr.opened')&&document.querySelector('#workBody .wr.opened').textContent]"); print('дерево следом',h)
+      if not h[0] or 'PDF' not in h[0] or 'Заказ1' not in str(h[1]): errs.append('дерево не идёт за просмотром: '+str(h))
+      cr=await pg.evaluate("[...document.querySelectorAll('#status a.crumb')].map(a=>a.textContent)"); print('путь',cr)
+      if cr[:2]!=['W','Заказ1']: errs.append('путь от рабочей папки: '+str(cr))
+      # последний щелчок главный: медленное чтение Архива отменяется щелчком по Заказ2
+      await pg.evaluate("(()=>{const f=fsOp;window.fsOp=async(l,fn)=>{if(String(l).includes('Архив'))await new Promise(r=>setTimeout(r,1500));return f(l,fn);};})()")
+      await pg.locator('#workBody .wr',has_text='Архив').click(); await pg.wait_for_timeout(200)
+      await pg.locator('#workBody .wr',has_text='Заказ2').click(); await pg.wait_for_timeout(4000)
+      r=await pg.evaluate("[items.map(x=>x.path),WORK.cur&&WORK.cur.path]"); print('последний щелчок',r)
+      if r!=[['Заказ2/АЮИА.100-01.02-St-3-K2.dxf'],['Заказ2']]: errs.append('открылась не последняя: '+str(r))
       r=await pg.evaluate("[items.map(x=>x.path),WORK.cur.path,$('btnTree').hidden,$('tree').hidden]"); print('заказ2',r)
       if r[0]!=['Заказ2/АЮИА.100-01.02-St-3-K2.dxf'] or r[1]!=['Заказ2'] or r[3]: errs.append('заказ2: '+str(r))
       # путь файла: путь рабочей папки задан один раз
