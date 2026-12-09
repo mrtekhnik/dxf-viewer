@@ -40,6 +40,17 @@ async def main():
       if r!=[['Заказ2/АЮИА.100-01.02-St-3-K2.dxf'],['Заказ2']]: errs.append('открылась не последняя: '+str(r))
       r=await pg.evaluate("[items.map(x=>x.path),WORK.cur.path,$('btnTree').hidden,$('tree').hidden]"); print('заказ2',r)
       if r[0]!=['Заказ2/АЮИА.100-01.02-St-3-K2.dxf'] or r[1]!=['Заказ2'] or r[3]: errs.append('заказ2: '+str(r))
+      # обновление дерева: новая папка на диске появляется по F5, удалённая исчезает
+      await pg.evaluate("(async()=>{await window.__W.getDirectoryHandle('Заказ3',{create:true});await window.__W.removeEntry('Архив',{recursive:true});})()")
+      await pg.keyboard.press('F5'); await pg.wait_for_timeout(1500)
+      rows=await pg.evaluate("[...document.querySelectorAll('#workBody .wr')].map(r=>r.textContent)"); print('после F5',rows)
+      if not any('Заказ3' in r for r in rows) or any('Архив' in r for r in rows): errs.append('дерево не обновилось: '+str(rows))
+      # свернуть / развернуть
+      await pg.click('#workFold'); await pg.wait_for_timeout(300)
+      n1=await pg.evaluate("document.querySelectorAll('#workBody .wr').length")
+      await pg.evaluate("setDir('');0"); await pg.click('#workExp'); await pg.wait_for_timeout(800)
+      n2=await pg.evaluate("[...document.querySelectorAll('#workBody .wr')].map(r=>r.textContent)"); print('свернуть/развернуть',n1,n2)
+      if not n2 or n1>len(n2): errs.append(f'развернуть: {n1} {n2}')
       # путь файла: путь рабочей папки задан один раз
       await pg.evaluate("showItem(0);setFull(true);0"); await pg.wait_for_timeout(800)
       await pg.click('#vShare'); await pg.click('#shPath'); await pg.wait_for_timeout(200)

@@ -283,6 +283,7 @@ function setFiles(arr,src={}){
 var REFR={h:null,t:0,busy:false};
 function updRefr(){const b=$('btnRefr');if(b)b.hidden=!items.length||FOLLOW;}
 async function refreshFolder(auto){
+  if(typeof WORK!=='undefined')workRefresh();   // дерево рабочих папок — вместе со списком файлов
   const h=REFR.h;
   if(!h){if(!auto)flash(items.length?'Эту папку обновить нельзя (открыта без постоянного доступа) — откройте её снова кнопкой «Папка»':'Сначала откройте папку');return;}
   if(REFR.busy||WALK.out)return;REFR.busy=true;REFR.t=Date.now();
@@ -319,7 +320,9 @@ function refrDrop(o){if(o.url)URL.revokeObjectURL(o.url);const d=docCache.get(o.
 /* автообновление (⚙ «Обновление списка файлов»): off — только ⟳/F5; focus — при возврате в окно (например, из SolidWorks);
    30/60/300 — ещё и по таймеру, пока окно программы видно на экране (в том числе на втором мониторе без фокуса) */
 const refrMode=()=>SET.refr||'focus';
-function refrAuto(min){if(refrMode()==='off'||!REFR.h||FOLLOW||REFR.busy||document.hidden||Date.now()-REFR.t<min||items.length>4000)return;refreshFolder(true);}
+function refrAuto(min){if(refrMode()==='off'||FOLLOW||REFR.busy||document.hidden||Date.now()-REFR.t<min)return;
+  if(!REFR.h||items.length>4000){if(typeof WORK!=='undefined'&&WORK.list.length){REFR.t=Date.now();workRefresh();}return;}   // заказ не открыт или большой — хотя бы дерево
+  refreshFolder(true);}
 addEventListener('focus',()=>refrAuto(15000));document.addEventListener('visibilitychange',()=>{if(!document.hidden)refrAuto(15000);});
 setInterval(()=>{const m=+refrMode();if(m)refrAuto(m*1000-500);},5000);
 function makeItem(file,path,rid,rootName){
@@ -3510,7 +3513,7 @@ function gridCols(){const t=$('grid').children;if(t.length<2)return 1;const y=t[
 function pageRows(){const t=$('grid').children[0];return t?Math.max(1,Math.floor($('gridWrap').clientHeight/(t.offsetHeight+8))):1;}
 document.addEventListener('keydown',e=>{
   const k=e.key;
-  if(k==='F5'&&!e.ctrlKey&&!e.shiftKey&&!e.metaKey&&items.length&&!FOLLOW){e.preventDefault();refreshFolder(false);return;}   // F5 — как в Проводнике: обновить список (Ctrl+F5 — перезагрузить программу)
+  if(k==='F5'&&!e.ctrlKey&&!e.shiftKey&&!e.metaKey&&(items.length||(typeof WORK!=='undefined'&&WORK.list.length))&&!FOLLOW){e.preventDefault();if(items.length)refreshFolder(false);else workRefresh();return;}   // F5 — как в Проводнике: обновить список (Ctrl+F5 — перезагрузить программу)
   if(MEAS.on&&viewerShown()&&e.ctrlKey&&/^[zZяЯ]$/.test(k)){e.preventDefault();measUndo(false);return;}
   if(TXT.on&&viewerShown()&&e.ctrlKey&&!/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)){   // текст PDF: Ctrl+C — копировать, Ctrl+A — вся страница
     if(/^[cCсС]$/.test(k)&&panes.some(p=>p.tsel&&p.tsel.length)){e.preventDefault();txtCopy();return;}
@@ -3701,14 +3704,21 @@ async function workAdd(){
   olog('info','Рабочая папка добавлена: «'+h.name+'»');SET.tree=true;saveSet();renderTree();workExpand(WORK.list[WORK.list.length-1]);
   if(REFR.h)workLocate(REFR.h);
 }
-async function workExpand(n){   // список подпапок — только папки, файлы не читаются
-  if(n.kids||n.busy)return;n.busy=true;n.err=null;workRender();
-  try{const ks=[],it=n.h.entries();
+async function workExpand(n,again){   // список подпапок — только папки, файлы не читаются; again — перечитать (новые появятся, удалённые исчезнут)
+  if((n.kids&&!again)||n.busy)return;n.busy=true;n.err=null;if(!again)workRender();
+  try{const ks=[],it=n.h.entries(),old=new Map((n.kids||[]).map(k=>[k.name,k]));
     for(;;){const r=await fsOp('список папки '+[n.name].concat(n.path).join('/'),()=>it.next());if(r.done)break;const [name,e]=r.value;
-      if(e.kind==='directory')ks.push({name,h:e,path:n.path.concat(name),kids:null,open:false,wroot:n.wroot||n,parent:n});}
+      if(e.kind!=='directory')continue;const o=old.get(name);
+      if(o){o.h=e;ks.push(o);}else ks.push({name,h:e,path:n.path.concat(name),kids:null,open:false,wroot:n.wroot||n,parent:n});}   // уже раскрытые — со своим состоянием
     ks.sort((a,b)=>a.name.localeCompare(b.name,'ru',{numeric:true,sensitivity:'base'}));n.kids=ks;}
-  catch(e){n.err=errTxt(e);n.kids=null;}
+  catch(e){n.err=errTxt(e);if(!again)n.kids=null;}
   n.busy=false;workRender();
+}
+async function workRefresh(){   // ⟳ / F5 / автообновление: перечитать раскрытые уровни дерева (только списки папок)
+  if(!WORK.list.length||WORK.busyR)return;WORK.busyR=true;
+  try{const walk=async n=>{if(!n.open||!n.kids)return;await workExpand(n,true);for(const k of n.kids||[])await walk(k);};
+    for(const w of WORK.list)if(w.perm==='granted')await walk(w);}
+  finally{WORK.busyR=false;workSync();}
 }
 async function workPerm(n){try{n.perm=await n.h.requestPermission({mode:'read'});}catch(e){n.perm='denied';}
   if(n.perm==='granted'){n.open=true;workExpand(n);}else{flash('Chrome не дал доступ к «'+n.name+'»');workRender();}}
@@ -3749,7 +3759,8 @@ async function workLocate(h){   // открыли папку любым спос
   WORK.cur=null;renderTree();
 }
 function workRender(){
-  const B=$('workBody');if(!B)return;B.textContent='';$('workSec').hidden=FOLLOW||!FSA;
+  const B=$('workBody');if(!B)return;B.textContent='';$('workSec').hidden=FOLLOW||!FSA;$('workExp').hidden=$('workFold').hidden=!WORK.list.length;
+  {const t=workHereNode();$('workExp').title=t&&!t.root?'Развернуть «'+t.name+'» со вложенными (до 3 уровней)':'Развернуть рабочие папки (2 уровня)';$('workFold').title=t&&!t.root?'Свернуть «'+t.name+'» со всеми вложенными':'Свернуть всё дерево';}
   if(!WORK.list.length){if(WORK.loaded){const d=document.createElement('div');d.className='work-hint';d.textContent='＋ — выбрать рабочую папку (корень проектов на сервере). Один раз — дальше заказы открываются щелчком здесь.';B.appendChild(d);}return;}
   const row=(n,depth)=>{
     const r=document.createElement('div');r.className='tr wr'+(n.root?' root':'')+(workIsHere(n)?' here':'')+(workIsOpened(n)?' opened':'')+(n.busy?' wait':'');r.style.paddingLeft=(4+depth*14)+'px';
@@ -3760,7 +3771,7 @@ function workRender(){
     if(n.root&&n.perm!=='granted'){const b=document.createElement('button');b.className='wperm';b.textContent='🔓 разрешить';b.title='Chrome спрашивает разрешение на эту папку один раз за запуск (в установленном приложении можно выбрать «Разрешать всегда»)';b.onclick=e=>{e.stopPropagation();workPerm(n);};tn.appendChild(b);}
     if(n.root){const x=document.createElement('button');x.className='wx';x.textContent='✕';x.title='Убрать из рабочих папок (сама папка не трогается)';
       x.onclick=e=>{e.stopPropagation();WORK.list=WORK.list.filter(w=>w!==n);if(WORK.cur&&WORK.cur.id===n.id)WORK.cur=null;workSave();renderTree();};r.appendChild(x);}
-    r.children[0].onclick=e=>{e.stopPropagation();if(!can){workPerm(n);return;}n.open=!n.open;if(n.open&&!n.kids)workExpand(n);else workRender();};
+    r.children[0].onclick=e=>{e.stopPropagation();if(!can){workPerm(n);return;}n.open=!n.open;if(n.open)workExpand(n,!!n.kids);else workRender();};   // раскрыли снова — уровень перечитывается
     r.onclick=()=>{if(!can){workPerm(n);return;}KB.zone='tree';workOpen(n);};
     B.appendChild(r);
     if(n.err){const m=document.createElement('div');m.className='tr wr';m.style.paddingLeft=(22+depth*14)+'px';m.innerHTML='<span class="wmsg"></span>';m.firstChild.textContent='⚠ не читается: '+n.err;B.appendChild(m);}
@@ -3769,6 +3780,14 @@ function workRender(){
   for(const w of WORK.list)row(w,0);
 }
 $('workAdd').onclick=()=>workAdd();
+/* развернуть / свернуть: папку, где вы сейчас (если ничего не открыто — всё дерево). Разворачивается не глубже 3 уровней и не больше 300 папок — сервер не перебирается целиком */
+function workHereNode(){const c=WORK.cur;if(!c)return null;const w=WORK.list.find(x=>x.id===c.id);return w?workNodeAt(w,workTarget()):null;}
+$('workFold').onclick=()=>{const t=workHereNode();const fold=n=>{n.open=false;for(const k of n.kids||[])fold(k);};
+  if(t&&!t.root){fold(t);}else for(const w of WORK.list){for(const k of w.kids||[])fold(k);w.open=true;}
+  workRender();};
+$('workExp').onclick=async()=>{const t=workHereNode()||null,roots=t?[t]:WORK.list.filter(w=>w.perm==='granted');let cnt=0;
+  const go=async(n,d)=>{if(cnt>300)return;n.open=true;if(!n.kids)await workExpand(n);cnt+=(n.kids||[]).length;if(d<3)for(const k of n.kids||[])await go(k,d+1);};
+  for(const r of roots)await go(r,t?1:2);workRender();if(cnt>300)flash('Развёрнуто 300+ папок — дальше раскрывайте по ▸');};
 $('btnWork').onclick=()=>{$('openMenu').hidden=true;if(WORK.list.length&&!SET.tree){SET.tree=true;saveSet();renderTree();}workAdd();};
 workLoad();
 </script>

@@ -349,7 +349,7 @@ body.mui #status.flash{pointer-events:none;position:fixed;left:50%;transform:tra
 </head>
 <body>
 <header>
-  <div class="brand">DXF <small>+PDF · v4.10.1</small></div>
+  <div class="brand">DXF <small>+PDF · v4.10.2</small></div>
   <!-- открыть -->
   <span class="grp">
     <span class="mwrap"><button id="btnOpen" title="Открыть папку или файлы">📂 <span class="lbl a">Открыть</span> ▾</button>
@@ -402,7 +402,7 @@ body.mui #status.flash{pointer-events:none;position:fixed;left:50%;transform:tra
   <button id="cmpOnlyBtn"></button><button id="cmpEnd" title="Закончить сравнение">✕</button></div>
 <div id="selBar" hidden><span id="selInfo"></span><button id="selGo">Сравнить рядом</button><button id="selClear">✕</button></div>
 <div id="work">
-  <nav id="tree" hidden><div id="workSec"><div class="tree-h">Рабочие папки<span class="sp"></span><button id="workAdd" title="Добавить рабочую папку: один раз выбрать корень (например, «05_Проект КБ» на сервере) — дальше заказы открываются щелчком в дереве, без окна выбора Chrome">＋</button></div><div id="workBody"></div></div><div class="tree-h" id="treeHead">Папки<span class="sp"></span><button id="treeExpand">развернуть</button><button id="treeFold">свернуть</button><button id="treeHide" title="Скрыть дерево">✕</button></div><div id="treeBody"></div></nav>
+  <nav id="tree" hidden><div id="workSec"><div class="tree-h">Рабочие папки<span class="sp"></span><button id="workExp" title="Развернуть папку, где вы сейчас, со вложенными (до 3 уровней)">развернуть</button><button id="workFold" title="Свернуть папку, где вы сейчас, со всеми вложенными; если ничего не открыто — всё дерево">свернуть</button><button id="workAdd" title="Добавить рабочую папку: один раз выбрать корень (например, «05_Проект КБ» на сервере) — дальше заказы открываются щелчком в дереве, без окна выбора Chrome">＋</button></div><div id="workBody"></div></div><div class="tree-h" id="treeHead">Папки<span class="sp"></span><button id="treeExpand">развернуть</button><button id="treeFold">свернуть</button><button id="treeHide" title="Скрыть дерево">✕</button></div><div id="treeBody"></div></nav>
   <div id="split2" class="splitter" hidden title="Потяните, чтобы изменить ширину дерева"></div>
   <main id="gridWrap">
     <div id="empty">
