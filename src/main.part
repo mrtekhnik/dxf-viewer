@@ -3005,17 +3005,20 @@ function nameChanges(a,b){ // что поменялось в имени: [{k,fro
   if(!out.length&&a.name!==b.name)out.push({k:'name',from:b.name,to:a.name});
   return out;
 }
-/* имена отличаются не в обозначении/толщине/…: показать само отличие — «…Пластина-flat» / «…Пластина» */
+/* имена отличаются не в обозначении/толщине/…: коротко — какие слова разные («верхний / нижний»),
+   если слова те же — какой разделитель («-» / пробел), если только буквы БОЛЬШИЕ/маленькие — так и сказать */
 function nameDiffTxt(x,y){   // x — здесь (слева), y — там (справа)
   x=x.replace(/\.(dxf|pdf)$/i,'');y=y.replace(/\.(dxf|pdf)$/i,'');
-  if(x.toLowerCase()===y.toLowerCase())return 'регистр букв в имени';
-  const A=[...x],B=[...y];let i=0;while(i<A.length&&i<B.length&&A[i].toLowerCase()===B[i].toLowerCase())i++;
-  let j=0;while(j<A.length-i&&j<B.length-i&&A[A.length-1-j].toLowerCase()===B[B.length-1-j].toLowerCase())j++;
-  const sep=c=>/[\s_.\-]/.test(c),f=Z=>{const b=Z.length-j;let a=i,e=b;   // вокруг отличия — целое слово (не длиннее 15 знаков)
-    while(a>0&&i-a<15&&!sep(Z[a-1]))a--;if(a===i&&a>0){a--;while(a>0&&i-a<15&&!sep(Z[a-1]))a--;}   // отличие с начала слова — показать и предыдущее
-    while(e<Z.length&&e-b<15&&!sep(Z[e]))e++;if(e===b&&e<Z.length){e++;while(e<Z.length&&e-b<15&&!sep(Z[e]))e++;}let t=Z.slice(i,b).join('');
-    t=(a<i?Z.slice(a,i).join(''):'')+'['+(t||'—')+']'+(b<e?Z.slice(b,e).join(''):'');return (a>0?'…':'')+t+(e<Z.length?'…':'');};
-  return 'в имени «'+f(A)+'» / «'+f(B)+'»';}
+  if(x.toLowerCase()===y.toLowerCase())return 'регистр букв';
+  const tk=z=>z.split(/[\s_\-]+/).filter(Boolean),A=tk(x),B=tk(y),eq=(p,q)=>p.toLowerCase()===q.toLowerCase();
+  let i=0;while(i<A.length&&i<B.length&&eq(A[i],B[i]))i++;
+  let j=0;while(j<A.length-i&&j<B.length-i&&eq(A[A.length-1-j],B[B.length-1-j]))j++;
+  const wa=A.slice(i,A.length-j).join(' '),wb=B.slice(i,B.length-j).join(' ');
+  if(wa||wb)return (wa||'нет')+' / '+(wb||'нет');
+  const P=[...x],Q=[...y];i=0;while(i<P.length&&i<Q.length&&P[i]===Q[i])i++;   // слова те же — отличается разделитель
+  j=0;while(j<P.length-i&&j<Q.length-i&&P[P.length-1-j]===Q[Q.length-1-j])j++;
+  const sp=t=>t===''?'нет':/^ +$/.test(t)?'пробел':'«'+t+'»';
+  return 'разделитель '+sp(P.slice(i,P.length-j).join(''))+' / '+sp(Q.slice(i,Q.length-j).join(''));}
 const chText=ch=>ch.map(c=>(PART_N[c.k]||'имя')+': '+c.from+' → '+c.to).join('; ');
 /* сравнение с другой папкой. Сравнивается папка, выбранная в дереве (или вся открытая, если ничего не выбрано).
    Пары — по обозначению; содержимое проверяется в фоне (cmpDeep). Статусы:
@@ -3100,7 +3103,7 @@ const CMP_WORD={same:'одинаковые',name:'имя изменено',geo:'
 function cmpShort(a,c){
   if(!c||!c.b||(c.pend&&CMP&&CMP.deep))return '';
   const b=c.b,out=[];
-  for(const x of c.ch||[])out.push(x.k==='name'?nameDiffTxt(a.name,b.name).replace(/^в имени/,'имя:'):(PART_N[x.k]||'имя')+': здесь '+x.to+', там '+x.from);
+  for(const x of c.ch||[])out.push(x.k==='name'?'имя: '+nameDiffTxt(a.name,b.name):(PART_N[x.k]||'имя')+': здесь '+x.to+', там '+x.from);
   if(c.st==='diff')out.push(a.type==='dxf'&&b.type==='dxf'?(c.geo?'геометрия: мест '+c.geo:'геометрия другая'):'содержимое другое');
   if(c.st==='geo')out.push('геометрия та же');
   if(c.st==='diff'||c.st==='geo'){
@@ -3211,7 +3214,7 @@ async function ovStart(M,keepView){
   $('ovNb').textContent=(over?'зелёным, только в: ':'справа: ')+dirOfP(b)+(over?' / '+b.name:'');$('ovNb').parentNode.title='Справа / зелёным — «'+b.path+'»';
   $('ovMode').textContent=OV.mode==='over'?'Две панели':'Наложение';
   {const ch=nameChanges(a,b),N=$('ovNames');N.hidden=!ch.length;   // разные имена — видно сразу, что сравниваются не «те же» файлы
-    if(ch.length){N.textContent='⚠ имена разные: '+ch.map(x=>x.k==='name'?nameDiffTxt(a.name,b.name):PART_N[x.k]+' '+x.to+' / '+x.from).join(' · ');N.title='Слева / справа (в скобках — чем отличаются):\n'+a.name+'\n'+b.name;}}
+    if(ch.length){N.textContent='⚠ имена: '+ch.map(x=>x.k==='name'?nameDiffTxt(a.name,b.name):PART_N[x.k]+' '+x.to+' / '+x.from).join(' · ');N.title='Имена отличаются — слева / справа:\n'+a.name+'\n'+b.name;}}
   $('ovTol').value=String(SET.tol);$('ovRes').className='';$('ovRes').textContent=again?'Пересчитываю…':'Сравниваю…';$('ovNum').textContent='';
   updateBar();
   let da,db;try{[da,db]=await Promise.all([getDoc(a),getDoc(b)]);}catch(e){if(OV&&OV.tok===tok)$('ovRes').textContent='Файл не открылся';return;}
