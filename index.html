@@ -357,7 +357,7 @@ body.mui #status.flash{pointer-events:none;position:fixed;left:50%;transform:tra
 </head>
 <body>
 <header>
-  <div class="brand">DXF <small>+PDF · v4.10.11</small></div>
+  <div class="brand">DXF <small>+PDF · v4.10.12</small></div>
   <!-- открыть -->
   <span class="grp">
     <span class="mwrap"><button id="btnOpen" title="Открыть папку или файлы">📂 <span class="lbl a">Открыть</span> ▾</button>
@@ -655,7 +655,7 @@ body.mui #status.flash{pointer-events:none;position:fixed;left:50%;transform:tra
   <ul><li><b>Щелчок по папке заказа</b> — открыть её, без окна выбора Chrome. Дерево одно, как в Проводнике: открытая папка помечена «открыта» (рядом — сколько в ней DXF и PDF), а строка, где вы сейчас, подсвечена. Переходите в подпапку щелчком в дереве, значком папки в списке или по пути в строке состояния — дерево раскрывается следом.</li>
   <li>Путь в строке состояния начинается от рабочей папки: щелчок по любой папке пути открывает её.</li>
   <li><b>Обновление дерева:</b> ⟳ / <kbd>F5</kbd> и автообновление (⚙) перечитывают и раскрытые папки дерева — новые папки на сервере появляются, удалённые исчезают. Свернули и снова раскрыли ▸ — этот уровень тоже перечитывается.</li>
-  <li>Открыли конечную папку (например, PDF заказа) — первой стоит плитка <b>«.. наверх»</b>; она и <kbd>Backspace</kbd> открывают папку выше. Из заказа наверх — корень рабочей папки: заголовок «🗄 … — корень рабочей папки», крупные плитки заказов с голубым значком (обычные папки — жёлтые 📁), файлы не читаются (мгновенно); у заказа, из которого вышли, — «загружен · файлов: N». Заголовок закреплён и не уезжает при прокрутке. Внутри заказа (режим «По папкам») видны и папки без DXF/PDF — бледные, с подписью «нет DXF / PDF», как в Проводнике. Какие папки показывать, выбирается в строке над списком: <b>Папки: все · с DXF или PDF · с DXF · с PDF</b> (справа) (есть только там, где есть подпапки); на плитке папки — сколько в ней DXF и PDF (со вложенными). Заказ из рабочих папок всегда открывается с самого верха, а не в подпапке, где были в прошлый раз. Стрелки и <kbd>Enter</kbd> (или щелчок) — открыть заказ, фильтр по имени отбирает папки. Так можно ходить по заказам, не переходя в дерево. То же — щелчок по имени рабочей папки в строке пути.</li>
+  <li>Открыли конечную папку (например, PDF заказа) — первой стоит плитка <b>«.. наверх»</b>; она и <kbd>Backspace</kbd> открывают папку выше. Из заказа наверх — корень рабочей папки: заголовок «🗄 … — корень рабочей папки», крупные плитки заказов с голубым значком (обычные папки — жёлтые 📁), файлы не читаются (мгновенно); у заказа, из которого вышли, — «загружен · файлов: N». Заголовок закреплён и не уезжает при прокрутке. Внутри заказа (режим «По папкам») видны и папки без DXF/PDF — бледные, с подписью «нет DXF / PDF», как в Проводнике. Какие папки показывать, выбирается в строке над списком: <b>Папки: все · с DXF или PDF · с DXF · с PDF</b> (справа) (есть только там, где есть подпапки); на плитке папки — сколько в ней DXF и PDF (со вложенными). Заказ из рабочих папок всегда открывается с самого верха, а не в подпапке, где были в прошлый раз. После щелчка по дереву рабочих папок клавиши сразу работают в плитках: курсор стоит на первой папке, ← не уводит в дерево. Стрелки и <kbd>Enter</kbd> (или щелчок) — открыть заказ, фильтр по имени отбирает папки. Так можно ходить по заказам, не переходя в дерево. То же — щелчок по имени рабочей папки в строке пути.</li>
   <li><b>свернуть</b> над деревом — всё дерево до первого уровня; свёрнутое остаётся свёрнутым (дерево само путь не раскрывает, пока вы не перейдёте в другую папку). <b>развернуть</b> — открытый заказ со всеми вложенными (до 3 уровней, не больше 300 папок); если заказ не открыт — рабочие папки на уровень глубже. <kbd>Ctrl</kbd>+щелчок по ▸ / ▾ — любая папка со всеми вложенными.</li>
   <li>Если щёлкнуть другую папку, пока предыдущая ещё читается с сервера, откроется та, что выбрана последней: прежнее чтение отменяется.</li>
   <li>Щелчок по подпапке <b>внутри открытого заказа</b> — перейти в неё (как в дереве «Папки»), без перечитывания.</li>
@@ -2984,7 +2984,7 @@ function renderLog(){
     `Проверено ${done} из ${items.length}. Файлы проверяются, когда их миниатюры появляются на экране, или кнопкой «Проверить все файлы».`;
 }
 $('btnLog').onclick=()=>openLog();
-const APP_VERSION='4.10.11',APP_DATE='15.12.2026';   // подставляются при сборке из шапки (head.part); VERSION в sw.js — та же
+const APP_VERSION='4.10.12',APP_DATE='15.12.2026';   // подставляются при сборке из шапки (head.part); VERSION в sw.js — та же
 $('verSet').textContent='Версия '+APP_VERSION+' от '+APP_DATE;
 $('setLog').onclick=()=>{$('setPanel').hidden=true;openLog();};
 $('noteBox').addEventListener('click',e=>{if(e.target.id==='noteBox')$('noteBox').hidden=true;});
@@ -3983,7 +3983,8 @@ function treeKey(k){
 function toFiles(){kbZone('files');const ts=gridTiles();
   if(viewerShown()){if(view.length&&VW.idx<0)showItem(0);return;}
   const c=$('grid').querySelector('.tile.cur')||ts.find(t=>t._it)||ts[0];kbMark(c||null);}
-function toTree(){if($('tree').hidden)return false;kbZone('tree');const s=$('treeBody').querySelector('.tr.sel');if(s)s.scrollIntoView({block:'nearest'});return true;}
+function toTree(){if($('tree').hidden||$('treeBody').hidden)return false;   // рабочие папки — дерево без клавиатуры, курсор остаётся в плитках
+kbZone('tree');const s=$('treeBody').querySelector('.tr.sel');if(s)s.scrollIntoView({block:'nearest'});return true;}
 $('grid').addEventListener('pointerdown',()=>kbZone('files'));
 let treeMobile=false;
 $('btnTree').onclick=()=>{if(innerWidth<760){treeMobile=!treeMobile;SET.tree=true;}else SET.tree=!SET.tree;saveSet();renderTree();};
@@ -6025,11 +6026,14 @@ async function workSync(){   // дерево идёт за просмотром:
 function workInside(n){const c=WORK.cur;if(!c||c.id!==workRootOf(n).id||n.path.length<=c.path.length)return false;return c.path.every((x,i)=>n.path[i]===x);}
 async function workOpen(n){
   if(n.root&&!n.path.length){n.open=!n.open;if(n.open)workExpand(n);else workRender();return;}   // корень — только раскрыть
-  if(workIsOpened(n)){setDir('');return;}
-  if(workInside(n)){const c=WORK.cur,rel=n.path.slice(c.path.length);setDir([REFR.h?REFR.h.name:c.path[c.path.length-1]].concat(rel).join('/'));return;}   // подпапка открытого заказа — как в обычном дереве
+  if(workIsOpened(n)){setDir('');workKb();return;}
+  if(workInside(n)){const c=WORK.cur,rel=n.path.slice(c.path.length);setDir([REFR.h?REFR.h.name:c.path[c.path.length-1]].concat(rel).join('/'));workKb();return;}   // подпапка открытого заказа — как в обычном дереве
   olog('info','Открыть из рабочих папок: '+[workRootOf(n).name].concat(n.path).join(' / '));
-  curDir='';await openDirHandle(n.h,{top:true});   // всегда в саму папку, не в запомненную подпапку; где оказались — определит workLocate после чтения (последний щелчок главный)
+  const tok=OPENTOK+1;curDir='';await openDirHandle(n.h,{top:true});if(OPENTOK===tok)workKb();   // всегда в саму папку, не в запомненную подпапку; где оказались — определит workLocate после чтения (последний щелчок главный)
 }
+/* в дереве рабочих папок клавиатуры нет — после щелчка по нему клавиши сразу работают в плитках: курсор на первой */
+function workKb(){kbZone('files');WORK.kb=true;const a=document.activeElement;if(a&&a!==document.body&&a.tagName==='BUTTON')a.blur();   // пустая папка — кнопка «Открыть другим способом» не должна ловить Enter
+  if($('grid').querySelector('.tile.cur'))return;const ts=gridTiles();const t=ts.find(x=>!x.classList.contains('up')&&!x._wup)||ts[0];if(t)kbMark(t);}
 async function workLocate(h){   // открыли папку любым способом — найти её в рабочих папках и подсветить
   if(!WORK.list.length)return;
   for(const w of WORK.list){if(w.perm!=='granted')continue;let p=null;
@@ -6042,7 +6046,7 @@ async function workLocate(h){   // открыли папку любым спос
       return;}}
   WORK.cur=null;renderTree();workUpSync();
 }
-function workUpSync(){if(!!workUp()!==gridTiles().some(t=>t._wup))refilterKeep();}   // плитка «.. наверх» — когда стало известно, где папка в рабочих
+function workUpSync(){if(!!workUp()!==gridTiles().some(t=>t._wup)){refilterKeep();if(WORK.kb&&!$('grid').querySelector('.tile.cur'))workKb();}WORK.kb=false;}   // плитка «.. наверх» — когда стало известно, где папка в рабочих
 function workRender(){
   const B=$('workBody');if(!B)return;B.textContent='';$('workSec').hidden=FOLLOW||!FSA;$('workExp').hidden=$('workFold').hidden=!WORK.list.length;
   {const t=workHereNode();$('workExp').title=(t&&!t.root?'Развернуть открытый заказ «'+t.name+'» со всеми вложенными (до 3 уровней)':'Развернуть рабочие папки на уровень')+'\nCtrl+щелчок по ▸ — любая папка со всеми вложенными';$('workFold').title='Свернуть всё дерево\nCtrl+щелчок по ▾ — свернуть одну папку со вложенными';}
@@ -6059,7 +6063,7 @@ function workRender(){
     r.children[0].onclick=e=>{e.stopPropagation();if(!can){workPerm(n);return;}
       if(e.ctrlKey||e.shiftKey){if(n.open&&n.kids)workFoldN(n);else workExpAll(n);return;}   // Ctrl/Shift+▸ — со всеми вложенными
       n.open=!n.open;if(n.open)workExpand(n,!!n.kids);else workRender();};   // раскрыли снова — уровень перечитывается
-    r.onclick=()=>{if(!can){workPerm(n);return;}KB.zone='tree';workOpen(n);};
+    r.onclick=()=>{if(!can){workPerm(n);return;}workOpen(n);};
     B.appendChild(r);
     if(n.err){const m=document.createElement('div');m.className='tr wr';m.style.paddingLeft=(22+depth*14)+'px';m.innerHTML='<span class="wmsg"></span>';m.firstChild.textContent='⚠ не читается: '+n.err;B.appendChild(m);}
     if(n.open&&n.kids)for(const k of n.kids)row(k,depth+1);

@@ -1774,7 +1774,8 @@ function treeKey(k){
 function toFiles(){kbZone('files');const ts=gridTiles();
   if(viewerShown()){if(view.length&&VW.idx<0)showItem(0);return;}
   const c=$('grid').querySelector('.tile.cur')||ts.find(t=>t._it)||ts[0];kbMark(c||null);}
-function toTree(){if($('tree').hidden)return false;kbZone('tree');const s=$('treeBody').querySelector('.tr.sel');if(s)s.scrollIntoView({block:'nearest'});return true;}
+function toTree(){if($('tree').hidden||$('treeBody').hidden)return false;   // рабочие папки — дерево без клавиатуры, курсор остаётся в плитках
+kbZone('tree');const s=$('treeBody').querySelector('.tr.sel');if(s)s.scrollIntoView({block:'nearest'});return true;}
 $('grid').addEventListener('pointerdown',()=>kbZone('files'));
 let treeMobile=false;
 $('btnTree').onclick=()=>{if(innerWidth<760){treeMobile=!treeMobile;SET.tree=true;}else SET.tree=!SET.tree;saveSet();renderTree();};
@@ -3816,11 +3817,14 @@ async function workSync(){   // дерево идёт за просмотром:
 function workInside(n){const c=WORK.cur;if(!c||c.id!==workRootOf(n).id||n.path.length<=c.path.length)return false;return c.path.every((x,i)=>n.path[i]===x);}
 async function workOpen(n){
   if(n.root&&!n.path.length){n.open=!n.open;if(n.open)workExpand(n);else workRender();return;}   // корень — только раскрыть
-  if(workIsOpened(n)){setDir('');return;}
-  if(workInside(n)){const c=WORK.cur,rel=n.path.slice(c.path.length);setDir([REFR.h?REFR.h.name:c.path[c.path.length-1]].concat(rel).join('/'));return;}   // подпапка открытого заказа — как в обычном дереве
+  if(workIsOpened(n)){setDir('');workKb();return;}
+  if(workInside(n)){const c=WORK.cur,rel=n.path.slice(c.path.length);setDir([REFR.h?REFR.h.name:c.path[c.path.length-1]].concat(rel).join('/'));workKb();return;}   // подпапка открытого заказа — как в обычном дереве
   olog('info','Открыть из рабочих папок: '+[workRootOf(n).name].concat(n.path).join(' / '));
-  curDir='';await openDirHandle(n.h,{top:true});   // всегда в саму папку, не в запомненную подпапку; где оказались — определит workLocate после чтения (последний щелчок главный)
+  const tok=OPENTOK+1;curDir='';await openDirHandle(n.h,{top:true});if(OPENTOK===tok)workKb();   // всегда в саму папку, не в запомненную подпапку; где оказались — определит workLocate после чтения (последний щелчок главный)
 }
+/* в дереве рабочих папок клавиатуры нет — после щелчка по нему клавиши сразу работают в плитках: курсор на первой */
+function workKb(){kbZone('files');WORK.kb=true;const a=document.activeElement;if(a&&a!==document.body&&a.tagName==='BUTTON')a.blur();   // пустая папка — кнопка «Открыть другим способом» не должна ловить Enter
+  if($('grid').querySelector('.tile.cur'))return;const ts=gridTiles();const t=ts.find(x=>!x.classList.contains('up')&&!x._wup)||ts[0];if(t)kbMark(t);}
 async function workLocate(h){   // открыли папку любым способом — найти её в рабочих папках и подсветить
   if(!WORK.list.length)return;
   for(const w of WORK.list){if(w.perm!=='granted')continue;let p=null;
@@ -3833,7 +3837,7 @@ async function workLocate(h){   // открыли папку любым спос
       return;}}
   WORK.cur=null;renderTree();workUpSync();
 }
-function workUpSync(){if(!!workUp()!==gridTiles().some(t=>t._wup))refilterKeep();}   // плитка «.. наверх» — когда стало известно, где папка в рабочих
+function workUpSync(){if(!!workUp()!==gridTiles().some(t=>t._wup)){refilterKeep();if(WORK.kb&&!$('grid').querySelector('.tile.cur'))workKb();}WORK.kb=false;}   // плитка «.. наверх» — когда стало известно, где папка в рабочих
 function workRender(){
   const B=$('workBody');if(!B)return;B.textContent='';$('workSec').hidden=FOLLOW||!FSA;$('workExp').hidden=$('workFold').hidden=!WORK.list.length;
   {const t=workHereNode();$('workExp').title=(t&&!t.root?'Развернуть открытый заказ «'+t.name+'» со всеми вложенными (до 3 уровней)':'Развернуть рабочие папки на уровень')+'\nCtrl+щелчок по ▸ — любая папка со всеми вложенными';$('workFold').title='Свернуть всё дерево\nCtrl+щелчок по ▾ — свернуть одну папку со вложенными';}
@@ -3850,7 +3854,7 @@ function workRender(){
     r.children[0].onclick=e=>{e.stopPropagation();if(!can){workPerm(n);return;}
       if(e.ctrlKey||e.shiftKey){if(n.open&&n.kids)workFoldN(n);else workExpAll(n);return;}   // Ctrl/Shift+▸ — со всеми вложенными
       n.open=!n.open;if(n.open)workExpand(n,!!n.kids);else workRender();};   // раскрыли снова — уровень перечитывается
-    r.onclick=()=>{if(!can){workPerm(n);return;}KB.zone='tree';workOpen(n);};
+    r.onclick=()=>{if(!can){workPerm(n);return;}workOpen(n);};
     B.appendChild(r);
     if(n.err){const m=document.createElement('div');m.className='tr wr';m.style.paddingLeft=(22+depth*14)+'px';m.innerHTML='<span class="wmsg"></span>';m.firstChild.textContent='⚠ не читается: '+n.err;B.appendChild(m);}
     if(n.open&&n.kids)for(const k of n.kids)row(k,depth+1);

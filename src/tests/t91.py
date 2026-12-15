@@ -113,6 +113,12 @@ async def main():
       await pg.evaluate("setDir('Заказ1/PDF');0"); await pg.wait_for_timeout(500)
       f2=await pg.evaluate("$('mtBar').hidden?'скрыта':[...document.querySelectorAll('#mtBar .mt-l')].map(x=>x.textContent).join('|')"); print('фильтр папок виден',f1,'/',f2)
       if 'Папки:' not in f1 or 'Папки:' in f2: errs.append(f'фильтр папок там, где нет подпапок: {f1} / {f2}')
+      # щелчок по дереву рабочих папок — клавиши сразу в плитках (курсор на первой), ← в списке в дерево не уводит
+      await pg.locator('#workBody .wr',has_text='Заказ2').click(); await pg.wait_for_timeout(2500)
+      k1=await pg.evaluate("[KB.zone,!!document.querySelector('#grid .tile.cur')]")
+      await pg.evaluate("SET.layout='list';saveSet();applyFilter();0"); await pg.keyboard.press('ArrowLeft'); await pg.wait_for_timeout(200)
+      k2=await pg.evaluate("KB.zone"); print('клавиши после дерева',k1,k2)
+      if k1!=['files',True] or k2!='files': errs.append(f'клавиши после дерева: {k1} {k2}')
       await b.close()
   finally: srv.terminate()
   print('errors',errs)
