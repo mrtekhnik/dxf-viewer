@@ -74,6 +74,16 @@ async def main():
       await pg.fill('#shPathIn','\\\\srv\\Проекты\\W'); await pg.click('#shPathOk'); await pg.wait_for_timeout(300)
       c=await pg.evaluate("navigator.clipboard.readText()"); print('путь',c)
       if not c.startswith('\\\\srv\\Проекты\\W\\Заказ1\\'): errs.append('путь: '+c)
+      # конечная папка, открытая из дерева: «.. наверх» и Backspace открывают папку выше; у заказа под корнем — нет
+      await pg.evaluate("setFull(false);0"); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(300)
+      await pg.locator('#workBody .wr',has_text='Заказ2').click(); await pg.wait_for_timeout(1500)
+      u0=await pg.evaluate("document.querySelectorAll('#grid .tile.up').length")
+      await pg.locator('#workBody .wr',has_text='PDF').click(); await pg.wait_for_timeout(1500)
+      u1=await pg.evaluate("[WORK.cur.path,document.querySelectorAll('#grid .tile.up').length,document.querySelector('#grid .tile.up .meta').textContent]")
+      await pg.locator('#workBody .wr',has_text='PDF').click(); await pg.wait_for_timeout(300)   # фокус в дереве — Backspace всё равно наверх
+      await pg.keyboard.press('Backspace'); await pg.wait_for_timeout(2000)
+      u2=await pg.evaluate("[WORK.cur.path,items.length,document.querySelectorAll('#grid .tile.up').length]"); print('наверх',u0,u1,u2)
+      if u0!=0 or u1[:2]!=[['Заказ1','PDF'],1] or u2[0]!=['Заказ1'] or u2[2]!=0: errs.append(f'наверх: {u0} {u1} {u2}')
       await b.close()
   finally: srv.terminate()
   print('errors',errs)

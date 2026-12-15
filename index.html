@@ -352,7 +352,7 @@ body.mui #status.flash{pointer-events:none;position:fixed;left:50%;transform:tra
 </head>
 <body>
 <header>
-  <div class="brand">DXF <small>+PDF · v4.10.4</small></div>
+  <div class="brand">DXF <small>+PDF · v4.10.5</small></div>
   <!-- открыть -->
   <span class="grp">
     <span class="mwrap"><button id="btnOpen" title="Открыть папку или файлы">📂 <span class="lbl a">Открыть</span> ▾</button>
@@ -648,6 +648,7 @@ body.mui #status.flash{pointer-events:none;position:fixed;left:50%;transform:tra
   <ul><li><b>Щелчок по папке заказа</b> — открыть её, без окна выбора Chrome. Дерево одно, как в Проводнике: открытая папка помечена «открыта» (рядом — сколько в ней DXF и PDF), а строка, где вы сейчас, подсвечена. Переходите в подпапку щелчком в дереве, значком папки в списке или по пути в строке состояния — дерево раскрывается следом.</li>
   <li>Путь в строке состояния начинается от рабочей папки: щелчок по любой папке пути открывает её.</li>
   <li><b>Обновление дерева:</b> ⟳ / <kbd>F5</kbd> и автообновление (⚙) перечитывают и раскрытые папки дерева — новые папки на сервере появляются, удалённые исчезают. Свернули и снова раскрыли ▸ — этот уровень тоже перечитывается.</li>
+  <li>Открыли конечную папку (например, PDF заказа) — первой стоит плитка <b>«.. наверх»</b>; она и <kbd>Backspace</kbd> открывают папку выше. К самой рабочей папке (корню проектов) не поднимается — там весь сервер.</li>
   <li><b>свернуть</b> над деревом — всё дерево до первого уровня; свёрнутое остаётся свёрнутым (дерево само путь не раскрывает, пока вы не перейдёте в другую папку). <b>развернуть</b> — открытый заказ со всеми вложенными (до 3 уровней, не больше 300 папок); если заказ не открыт — рабочие папки на уровень глубже. <kbd>Ctrl</kbd>+щелчок по ▸ / ▾ — любая папка со всеми вложенными.</li>
   <li>Если щёлкнуть другую папку, пока предыдущая ещё читается с сервера, откроется та, что выбрана последней: прежнее чтение отменяется.</li>
   <li>Щелчок по подпапке <b>внутри открытого заказа</b> — перейти в неё (как в дереве «Папки»), без перечитывания.</li>
@@ -699,7 +700,7 @@ body.mui #status.flash{pointer-events:none;position:fixed;left:50%;transform:tra
 <tr><td>в дереве <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Home</kbd> <kbd>End</kbd></td><td>соседняя / первая / последняя папка — её файлы сразу показываются справа</td></tr>
 <tr><td>в дереве <kbd>←</kbd> / <kbd>→</kbd></td><td>свернуть / развернуть ветку; если уже свёрнута — к родительской папке, если развёрнута — к файлам</td></tr>
 <tr><td>в дереве <kbd>Enter</kbd> или <kbd>Esc</kbd></td><td>к файлам</td></tr>
-<tr><td><kbd>Backspace</kbd></td><td>на уровень выше</td></tr>
+<tr><td><kbd>Backspace</kbd></td><td>на уровень выше (в рабочих папках — и выше открытой папки, до папки заказа)</td></tr>
 <tr><td><kbd>Enter</kbd> на плитке папки</td><td>войти в папку</td></tr>
 </table>
 <p class="note">Рамка вокруг строки дерева показывает, что клавиши сейчас работают в дереве.</p>
@@ -975,7 +976,7 @@ body.mui #status.flash{pointer-events:none;position:fixed;left:50%;transform:tra
 <tr><td><kbd>Tab</kbd></td><td>открыть файл и сразу его пару</td></tr>
 <tr><td><kbd>R</kbd></td><td>открыть «Рядом» — чертёж и все развёртки</td></tr>
 <tr><td><kbd>V</kbd></td><td>сравнить выделенный DXF с…</td></tr>
-<tr><td><kbd>Backspace</kbd></td><td>на уровень выше</td></tr>
+<tr><td><kbd>Backspace</kbd></td><td>на уровень выше (в рабочих папках — и выше открытой папки, до папки заказа)</td></tr>
 <tr><td><kbd>Esc</kbd></td><td>закрыть открытое меню или окошко; снять выбор; ещё раз — выйти из сравнения папок</td></tr>
 <tr><td><kbd>F5</kbd></td><td>обновить список файлов</td></tr>
 <tr><td><kbd>F1</kbd></td><td>эта справка</td></tr>
@@ -2556,6 +2557,16 @@ const dirPath=p=>p.includes('/')?p.slice(0,p.lastIndexOf('/')):'';
 const folderMode=()=>SET.browse==='folders'&&HASSUB&&!!TREE_ROOT;
 const effDir=()=>curDir||(TREE_ROOT?TREE_ROOT.path:'');
 function parentDir(d){if(!TREE_ROOT||!d||d===TREE_ROOT.path)return null;const p=dirPath(d);return p===TREE_ROOT.path?'':p;}
+/* верх открытой папки, а она внутри рабочей папки — «наверх» открывает папку выше (как в Проводнике).
+   К самой рабочей папке (корню проектов) не поднимаемся — там весь сервер */
+function workUp(){if(typeof WORK==='undefined'||parentDir(curDir)!==null)return null;const c=WORK.cur;if(!c||c.path.length<2||!REFR.h)return null;
+  const w=WORK.list.find(x=>x.id===c.id);const n=w&&w.perm==='granted'?workNodeAt(w,c.path.slice(0,-1)):null;return n?{n,from:c.path[c.path.length-1]}:null;}
+async function workUpGo(u){olog('info','Наверх: '+[workRootOf(u.n).name].concat(u.n.path).join(' / '));curDir='';await openDirHandle(u.n.h);
+  const t=gridTiles().find(x=>x._dir!==undefined&&!x._it&&fname(x._dir)===u.from.toLowerCase());if(t)kbMark(t);}
+function workUpTile(u){const t=document.createElement('div');t.className='tile ftile up';t._wup=true;t.title='На уровень выше — открыть «'+u.n.name+'» (Backspace)';
+  t.innerHTML='<div class="th"><div class="ph fico">⤴</div></div><div class="tx"><div class="nm"></div><div class="meta"></div></div>';
+  t.querySelector('.nm').textContent='.. наверх';t.querySelector('.meta').textContent=u.n.name;
+  t.onclick=()=>{if(oneClick())workUpGo(u);else kbMark(t);};t.ondblclick=()=>workUpGo(u);return t;}
 function folderTiles(){
   const out=[],eff=effDir(),node=NODES.get(eff);if(!node)return out;
   const mk=(name,path,n,up)=>{const t=document.createElement('div');t.className='tile ftile'+(up?' up':'');t.title=up?'На уровень выше (Backspace)':path;t._dir=path;
@@ -2577,7 +2588,7 @@ function kbMark(t){ // курсор клавиатуры на плитке (па
   if(!t)return;t.classList.add('cur');t.scrollIntoView({block:'nearest'});
   if(t._it){const i=view.indexOf(t._it);if(docked()&&!VW.full){showItem(i);t.classList.add('cur');}else{VW.idx=i;monSync();}}else VW.idx=-1;
 }
-function goUp(){const pd=parentDir(curDir);if(pd===null)return false;goDir(pd,curDir);return true;}
+function goUp(){const pd=parentDir(curDir);if(pd===null){const u=workUp();if(!u)return false;workUpGo(u);return true;}goDir(pd,curDir);return true;}
 $('btnBrowse').onclick=()=>{SET.browse=SET.browse==='folders'?'all':'folders';saveSet();$('btnBrowse').classList.toggle('on',SET.browse==='folders');applyFilter();
   flash(SET.browse==='folders'?'Показ по папкам: вложенные папки плитками, файлы — только этой папки (Backspace — наверх)':'Показ всех файлов выбранной папки со вложенными');};
 $('btnBrowse').classList.toggle('on',SET.browse==='folders');
@@ -2646,6 +2657,7 @@ function applyFilter(){
   VW.idx=cur?view.indexOf(cur):-1;
   const g=$('grid');io.disconnect();g.textContent='';
   const fr=document.createDocumentFragment();
+  {const u=!q&&!CMP&&workUp();if(u)fr.appendChild(workUpTile(u));}
   if(fm)for(const t of folderTiles())fr.appendChild(t);
   const two=!!(CMP&&!cf&&SET.cmp2!==false);g.classList.toggle('cmp2',two);
   if(two){cmpRows(fr,cur);g.appendChild(fr);}   // сравнение папок, «показать все»: пары в строку — здесь | значок | там
@@ -2921,7 +2933,7 @@ function renderLog(){
     `Проверено ${done} из ${items.length}. Файлы проверяются, когда их миниатюры появляются на экране, или кнопкой «Проверить все файлы».`;
 }
 $('btnLog').onclick=()=>openLog();
-const APP_VERSION='4.10.4',APP_DATE='09.12.2026';   // подставляются при сборке из шапки (head.part); VERSION в sw.js — та же
+const APP_VERSION='4.10.5',APP_DATE='15.12.2026';   // подставляются при сборке из шапки (head.part); VERSION в sw.js — та же
 $('verSet').textContent='Версия '+APP_VERSION+' от '+APP_DATE;
 $('setLog').onclick=()=>{$('setPanel').hidden=true;openLog();};
 $('noteBox').addEventListener('click',e=>{if(e.target.id==='noteBox')$('noteBox').hidden=true;});
@@ -3902,7 +3914,7 @@ function setDir(d){
 /* клавиатура: зона «дерево» или «файлы» */
 const KB={zone:'files'};
 function kbZone(z){if(z)KB.zone=z;if(KB.zone==='tree'&&$('tree').hidden)KB.zone='files';document.body.classList.toggle('kbtree',KB.zone==='tree');}
-function treeRows(){return [...$('treeBody').querySelectorAll('.tr')];}
+function treeRows(){return $('treeBody').hidden?[]:[...$('treeBody').querySelectorAll('.tr')];}   // в рабочих папках обычное дерево скрыто — клавиши идут к файлам
 function treeKey(k){
   const rows=treeRows();if(!rows.length){kbZone('files');return false;}
   let i=rows.findIndex(r=>r.classList.contains('sel'));if(i<0)i=0;const r=rows[i];
@@ -3911,7 +3923,7 @@ function treeKey(k){
   else if(k==='Home')go(0);else if(k==='End')go(rows.length-1);
   else if(k==='PageDown')go(i+10);else if(k==='PageUp')go(i-10);
   else if(k==='ArrowLeft'){if(r._has&&r._open){treeOpen.delete(r._dir);renderTree();}else{const pd=parentDir(curDir);if(pd!==null)setDir(pd);}}
-  else if(k==='Backspace'){const pd=parentDir(curDir);if(pd!==null)setDir(pd);}
+  else if(k==='Backspace')goUp();
   else if(k==='ArrowRight'){if(r._has&&!r._open){treeOpen.add(r._dir);renderTree();}else toFiles();}
   else if(k==='Enter'||k==='Escape'||k==='Tab')toFiles();
   else return false;
@@ -5782,7 +5794,7 @@ document.addEventListener('keydown',e=>{
     else if(k==='Home')i=0;else if(k==='End')i=ts.length-1;
     else if(k==='PageDown')i=(i<0?0:i)+cols*pageRows();else if(k==='PageUp')i=(i<0?0:i)-cols*pageRows();
     else if((k==='Enter'||k===' ')&&i>=0){e.preventDefault();const t=ts[i];
-      if(t._dir!==undefined&&!t._it)goDir(t._dir,t.classList.contains('up')?curDir:null);else{if(VW.idx!==view.indexOf(t._it)||!docked())showItem(view.indexOf(t._it));setFull(true);}return;}
+      if(t._wup)goUp();else if(t._dir!==undefined&&!t._it)goDir(t._dir,t.classList.contains('up')?curDir:null);else{if(VW.idx!==view.indexOf(t._it)||!docked())showItem(view.indexOf(t._it));setFull(true);}return;}
     else h=false;
     if(h){e.preventDefault();kbMark(ts[Math.min(Math.max(i,0),ts.length-1)]);}
     return;
@@ -5971,9 +5983,10 @@ async function workLocate(h){   // открыли папку любым спос
     try{if(await withTO(w.h.isSameEntry(h),1500))p=[];else p=await withTO(w.h.resolve(h),2000);}catch(e){p=null;}
     if(p){WORK.cur={id:w.id,path:p};let n=w;n.open=true;if(!n.kids)await workExpand(n);
       for(const seg of p.slice(0,-1)){const k=(n.kids||[]).find(x=>x.name===seg);if(!k)break;k.open=true;if(!k.kids)await workExpand(k);n=k;}
-      renderTree();return;}}
-  WORK.cur=null;renderTree();
+      renderTree();workUpSync();return;}}
+  WORK.cur=null;renderTree();workUpSync();
 }
+function workUpSync(){if(!!workUp()!==gridTiles().some(t=>t._wup))applyFilter();}   // плитка «.. наверх» — когда стало известно, где папка в рабочих
 function workRender(){
   const B=$('workBody');if(!B)return;B.textContent='';$('workSec').hidden=FOLLOW||!FSA;$('workExp').hidden=$('workFold').hidden=!WORK.list.length;
   {const t=workHereNode();$('workExp').title=(t&&!t.root?'Развернуть открытый заказ «'+t.name+'» со всеми вложенными (до 3 уровней)':'Развернуть рабочие папки на уровень')+'\nCtrl+щелчок по ▸ — любая папка со всеми вложенными';$('workFold').title='Свернуть всё дерево\nCtrl+щелчок по ▾ — свернуть одну папку со вложенными';}
