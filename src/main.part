@@ -376,10 +376,11 @@ async function workBrowse(n,from){WBR={n,from:from||null};if(VW.full)setFull(fal
 function wbrOpen(n){if(workIsOpened(n)){WBR=null;workOpen(n);return;}workOpen(n);}   // пока заказ читается, плитки папок остаются на месте
 function wbrTiles(fr,q){const n=WBR.n;
   if(!n.kids){const d=document.createElement('div');d.className='work-hint';d.textContent=n.busy?'Чтение списка папок…':n.err?'⚠ не читается: '+n.err:'';fr.appendChild(d);return;}
+  {const h=document.createElement('div');h.className='wbr-h';h.textContent='🗄 '+n.name;const sm=document.createElement('small');sm.textContent='— корень рабочей папки · заказов: '+n.kids.length;h.appendChild(sm);fr.appendChild(h);}
   for(const k of n.kids){if(q&&!k.name.toLowerCase().includes(q))continue;
-    const t=document.createElement('div');t.className='tile ftile';t._wn=k;t.title=[n.name].concat(k.path).join(' / ')+' — открыть (Enter)';
-    t.innerHTML='<div class="th"><div class="ph fico">📁</div></div><div class="tx"><div class="nm"></div><div class="meta"></div></div>';
-    t.querySelector('.nm').textContent=k.name;t.querySelector('.meta').textContent=workIsOpened(k)?'открыта':'';
+    const t=document.createElement('div');t.className='tile ftile wproj';t._wn=k;t.title=[n.name].concat(k.path).join(' / ')+' — открыть (Enter)';
+    t.innerHTML='<div class="th"><div class="ph fico"><svg class="wpi" viewBox="0 0 48 40" aria-hidden="true"><path d="M8 4h12l4 4h18a3 3 0 0 1 3 3v19a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z" fill="#2f6fb8"/><path d="M4 10h12l4 4h20a3 3 0 0 1 3 3v17a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3V13a3 3 0 0 1 3-3z" fill="#5aa9ff"/><rect x="9" y="21" width="22" height="3" rx="1.5" fill="#d9ecff"/><rect x="9" y="27" width="14" height="3" rx="1.5" fill="#d9ecff"/></svg></div></div><div class="tx"><div class="nm"></div><div class="meta"></div></div>';
+    t.querySelector('.nm').textContent=k.name;t.querySelector('.meta').textContent=workIsOpened(k)?'загружен · файлов: '+items.length:'';
     t.onclick=()=>{if(oneClick())wbrOpen(k);else kbMark(t);};t.ondblclick=()=>wbrOpen(k);fr.appendChild(t);}}
 function folderTiles(){
   const out=[],eff=effDir(),node=NODES.get(eff);if(!node)return out;
@@ -391,7 +392,7 @@ function folderTiles(){
   for(const k of [...node.kids.values()].sort(byName))out.push(mk(k.name,k.path,k.n,false));
   return out;
 }
-const gridTiles=()=>[...$('grid').children];
+const gridTiles=()=>[...$('grid').children].filter(x=>!x.classList.contains('wbr-h'));
 function goDir(d,from){ // перейти в папку; from — откуда пришли (подсветить её плитку)
   VW.idx=-1;setDir(d);
   const ts=gridTiles();let t=from!=null&&ts.find(x=>x._dir===from);
@@ -602,8 +603,10 @@ $('shDrag').addEventListener('dragstart',e=>{const it=curItem();if(!it){e.preven
   const u=URL.createObjectURL(it.file);setTimeout(()=>URL.revokeObjectURL(u),120000);
   e.dataTransfer.effectAllowed='copy';e.dataTransfer.setData('DownloadURL',mimeOf(it)+':'+it.name+':'+u);e.dataTransfer.setData('text/plain',it.name);});
 /* панель кнопок — всегда в один ряд: если не помещается (появились «Журнал», «Сравнить», «Обновить»…), подписи прячутся по очереди, остаются значки */
+function hdrApply(){const B=document.body;B.classList.remove('hl-icons','hl-labels','hi-s','hi-l','hi-xl');
+  if(SET.hdrLbl==='icons'||SET.hdrLbl==='labels')B.classList.add('hl-'+SET.hdrLbl);if(SET.hdrSz&&SET.hdrSz!=='m')B.classList.add('hi-'+SET.hdrSz);hdrFit();}
 function hdrFit(){const H=document.querySelector('header');if(!H||document.body.classList.contains('mui'))return;
-  const C=['c1','c2','c3','c4','c5'];H.classList.remove(...C);
+  const C=['c1','c2','c3','c4','c5'];H.classList.remove(...C);if(SET.hdrLbl==='labels')return;   // всегда подписи — кнопки переносятся во второй ряд
   const wrapped=()=>{const g=[...H.children].filter(x=>x.offsetParent!==null&&x.tagName!=='INPUT');return g.some(x=>x.offsetTop>g[0].offsetTop+8);};
   for(const c of C){if(!wrapped())break;H.classList.add(c);}}
 addEventListener('resize',()=>requestAnimationFrame(hdrFit));
@@ -1945,6 +1948,8 @@ $('sHoles').value=holeMode();$('sHoles').onchange=e=>{SET.mhSmall=e.target.value
 const pickW=()=>['n','m','w','f'].includes(SET.pickW)?SET.pickW:'w';
 function applyPickW(){const P=$('pickPanel');P.classList.remove('pw-n','pw-m','pw-w','pw-f');P.classList.add('pw-'+pickW());}
 applyPickW();$('sPickW').value=pickW();$('sPickW').onchange=e=>{SET.pickW=e.target.value;saveSet();applyPickW();};
+$('sHdrLbl').value=SET.hdrLbl||'auto';$('sHdrLbl').onchange=e=>{SET.hdrLbl=e.target.value;saveSet();hdrApply();};
+$('sHdrSz').value=SET.hdrSz||'m';$('sHdrSz').onchange=e=>{SET.hdrSz=e.target.value;saveSet();hdrApply();};hdrApply();
 $('sEdge').value=SET.edge===false?'0':'1';$('sEdge').onchange=e=>{SET.edge=e.target.value==='1';saveSet();};
 $('sRefr').value=refrMode();$('sRefr').onchange=e=>{SET.refr=e.target.value;saveSet();};
 $('sFlash').value=SET.flashT||(MUI?'4':'6');$('sFlash').onchange=e=>{SET.flashT=e.target.value;saveSet();if(SET.flashT!=='off')flash('Так подсказка будет держаться '+SET.flashT+' с');};
