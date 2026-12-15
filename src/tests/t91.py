@@ -22,7 +22,7 @@ async def main():
       if len(r[0])!=2 or r[1]!=['Заказ1'] or 'Заказ1' not in str(r[2]) or r[3]: errs.append('открытие: '+str(r))   # второе дерево «Папки» скрыто — всё в рабочем
       # раскрыть открытый заказ и щёлкнуть его подпапку — переход внутри, без перечитывания
       await pg.locator('#workBody .wr',has_text='Заказ1').locator('.cr').click(); await pg.wait_for_timeout(800)
-      await pg.evaluate("window._n=0;const f=openDirHandle;window.openDirHandle=async h=>{window._n++;return f(h)};0")
+      await pg.evaluate("window._n=0;const f=openDirHandle;window.openDirHandle=async(...a)=>{window._n++;return f(...a)};0")
       await pg.locator('#workBody .wr',has_text='PDF').click(); await pg.wait_for_timeout(600)
       r=await pg.evaluate("[curDir,window._n,view.map(x=>x.name)]"); print('подпапка',r)
       if r[0]!='Заказ1/PDF' or r[1]!=0: errs.append('подпапка: '+str(r))
@@ -81,9 +81,16 @@ async def main():
       await pg.locator('#workBody .wr',has_text='PDF').click(); await pg.wait_for_timeout(1500)
       u1=await pg.evaluate("[WORK.cur.path,document.querySelectorAll('#grid .tile.up').length,document.querySelector('#grid .tile.up .meta').textContent]")
       await pg.locator('#workBody .wr',has_text='PDF').click(); await pg.wait_for_timeout(300)   # фокус в дереве — Backspace всё равно наверх
-      await pg.keyboard.press('Backspace'); await pg.wait_for_timeout(2000)
+      await pg.keyboard.press('Backspace'); await pg.wait_for_timeout(3500)
       u2=await pg.evaluate("[WORK.cur.path,items.length,document.querySelectorAll('#grid .tile.up').length]"); print('наверх',u0,u1,u2)
-      if u0!=0 or u1[:2]!=[['Заказ1','PDF'],1] or u2[0]!=['Заказ1'] or u2[2]!=0: errs.append(f'наверх: {u0} {u1} {u2}')
+      if u0!=1 or u1[:2]!=[['Заказ1','PDF'],1] or u2[0]!=['Заказ1'] or u2[2]!=1: errs.append(f'наверх: {u0} {u1} {u2}')
+      # из заказа наверх — корень рабочей папки: только плитки заказов (файлы не читаются), стрелки + Enter открывают другой
+      await pg.evaluate("window._n=0;0"); await pg.keyboard.press('Backspace'); await pg.wait_for_timeout(800)
+      r=await pg.evaluate("[!!WBR,[...document.querySelectorAll('#grid .tile')].map(t=>t.textContent),document.querySelector('#grid .tile.cur')&&document.querySelector('#grid .tile.cur').textContent,$('status').textContent,window._n,items.length]"); print('корень',r)
+      if not r[0] or len(r[1])!=3 or 'Заказ1' not in str(r[2]) or 'папок: 3' not in r[3] or r[4]!=0: errs.append('корень: '+str(r))
+      await pg.keyboard.press('ArrowRight'); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(2000)
+      r=await pg.evaluate("[!!WBR,items.map(x=>x.path),WORK.cur.path,window._n]"); print('открыть из корня',r)
+      if r[0] or r[1]!=['Заказ2/АЮИА.100-01.02-St-3-K2.dxf'] or r[2]!=['Заказ2'] or r[3]!=1: errs.append('открыть из корня: '+str(r))
       await b.close()
   finally: srv.terminate()
   print('errors',errs)

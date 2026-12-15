@@ -352,7 +352,7 @@ body.mui #status.flash{pointer-events:none;position:fixed;left:50%;transform:tra
 </head>
 <body>
 <header>
-  <div class="brand">DXF <small>+PDF · v4.10.5</small></div>
+  <div class="brand">DXF <small>+PDF · v4.10.6</small></div>
   <!-- открыть -->
   <span class="grp">
     <span class="mwrap"><button id="btnOpen" title="Открыть папку или файлы">📂 <span class="lbl a">Открыть</span> ▾</button>
@@ -648,7 +648,7 @@ body.mui #status.flash{pointer-events:none;position:fixed;left:50%;transform:tra
   <ul><li><b>Щелчок по папке заказа</b> — открыть её, без окна выбора Chrome. Дерево одно, как в Проводнике: открытая папка помечена «открыта» (рядом — сколько в ней DXF и PDF), а строка, где вы сейчас, подсвечена. Переходите в подпапку щелчком в дереве, значком папки в списке или по пути в строке состояния — дерево раскрывается следом.</li>
   <li>Путь в строке состояния начинается от рабочей папки: щелчок по любой папке пути открывает её.</li>
   <li><b>Обновление дерева:</b> ⟳ / <kbd>F5</kbd> и автообновление (⚙) перечитывают и раскрытые папки дерева — новые папки на сервере появляются, удалённые исчезают. Свернули и снова раскрыли ▸ — этот уровень тоже перечитывается.</li>
-  <li>Открыли конечную папку (например, PDF заказа) — первой стоит плитка <b>«.. наверх»</b>; она и <kbd>Backspace</kbd> открывают папку выше. К самой рабочей папке (корню проектов) не поднимается — там весь сервер.</li>
+  <li>Открыли конечную папку (например, PDF заказа) — первой стоит плитка <b>«.. наверх»</b>; она и <kbd>Backspace</kbd> открывают папку выше. Из заказа наверх — корень рабочей папки: там только плитки заказов, файлы не читаются (мгновенно). Стрелки и <kbd>Enter</kbd> (или щелчок) — открыть заказ, фильтр по имени отбирает папки. Так можно ходить по заказам, не переходя в дерево. То же — щелчок по имени рабочей папки в строке пути.</li>
   <li><b>свернуть</b> над деревом — всё дерево до первого уровня; свёрнутое остаётся свёрнутым (дерево само путь не раскрывает, пока вы не перейдёте в другую папку). <b>развернуть</b> — открытый заказ со всеми вложенными (до 3 уровней, не больше 300 папок); если заказ не открыт — рабочие папки на уровень глубже. <kbd>Ctrl</kbd>+щелчок по ▸ / ▾ — любая папка со всеми вложенными.</li>
   <li>Если щёлкнуть другую папку, пока предыдущая ещё читается с сервера, откроется та, что выбрана последней: прежнее чтение отменяется.</li>
   <li>Щелчок по подпапке <b>внутри открытого заказа</b> — перейти в неё (как в дереве «Папки»), без перечитывания.</li>
@@ -700,7 +700,7 @@ body.mui #status.flash{pointer-events:none;position:fixed;left:50%;transform:tra
 <tr><td>в дереве <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Home</kbd> <kbd>End</kbd></td><td>соседняя / первая / последняя папка — её файлы сразу показываются справа</td></tr>
 <tr><td>в дереве <kbd>←</kbd> / <kbd>→</kbd></td><td>свернуть / развернуть ветку; если уже свёрнута — к родительской папке, если развёрнута — к файлам</td></tr>
 <tr><td>в дереве <kbd>Enter</kbd> или <kbd>Esc</kbd></td><td>к файлам</td></tr>
-<tr><td><kbd>Backspace</kbd></td><td>на уровень выше (в рабочих папках — и выше открытой папки, до папки заказа)</td></tr>
+<tr><td><kbd>Backspace</kbd></td><td>на уровень выше (в рабочих папках — и выше открытой папки, до корня рабочей папки с плитками заказов)</td></tr>
 <tr><td><kbd>Enter</kbd> на плитке папки</td><td>войти в папку</td></tr>
 </table>
 <p class="note">Рамка вокруг строки дерева показывает, что клавиши сейчас работают в дереве.</p>
@@ -976,7 +976,7 @@ body.mui #status.flash{pointer-events:none;position:fixed;left:50%;transform:tra
 <tr><td><kbd>Tab</kbd></td><td>открыть файл и сразу его пару</td></tr>
 <tr><td><kbd>R</kbd></td><td>открыть «Рядом» — чертёж и все развёртки</td></tr>
 <tr><td><kbd>V</kbd></td><td>сравнить выделенный DXF с…</td></tr>
-<tr><td><kbd>Backspace</kbd></td><td>на уровень выше (в рабочих папках — и выше открытой папки, до папки заказа)</td></tr>
+<tr><td><kbd>Backspace</kbd></td><td>на уровень выше (в рабочих папках — и выше открытой папки, до корня рабочей папки с плитками заказов)</td></tr>
 <tr><td><kbd>Esc</kbd></td><td>закрыть открытое меню или окошко; снять выбор; ещё раз — выйти из сравнения папок</td></tr>
 <tr><td><kbd>F5</kbd></td><td>обновить список файлов</td></tr>
 <tr><td><kbd>F1</kbd></td><td>эта справка</td></tr>
@@ -2457,7 +2457,7 @@ function setLog(it,log){it.log=log;it.issues=log.filter(l=>l[0]!=='info').length
   scheduleStatus();}
 
 /* ---------- Список файлов ---------- */
-function setFiles(arr,src={}){
+function setFiles(arr,src={}){WBR=null;
   if(typeof REFR!=='undefined')REFR.h=null;   // обновлять можно только папку, открытую с доступом (кнопкой «Папка», перетаскиванием, из истории)
   if(typeof MEAS!=='undefined'&&MEAS.store)MEAS.store.clear();   // другая папка — размеры прежней не нужны
   gen++;pairMap=null;
@@ -2476,7 +2476,7 @@ function setFiles(arr,src={}){
   curDir='';treeOpen.clear();treeInit=true;
   const rs=src.rid&&RST[src.rid];   // папка открывалась раньше — вернуть раскрытые узлы, выбранную папку и фильтр типа
   if(rs){for(const p of rs.open||[])treeOpen.add(p);treeInit=!treeOpen.size;
-    if(rs.dir&&items.some(x=>x.path.startsWith(rs.dir+'/')))curDir=rs.dir;$('typeSel').value=rs.type||'';}
+    if(rs.dir&&!src.top&&items.some(x=>x.path.startsWith(rs.dir+'/')))curDir=rs.dir;$('typeSel').value=rs.type||'';}
   applyCaps();updXfBadges();updCmp();renderTree();applyFilter();placeViewer();
 }
 /* ---------- Обновить список: папка перечитывается, новые файлы добавляются, удалённые убираются, изменённые перечитываются.
@@ -2559,14 +2559,29 @@ const effDir=()=>curDir||(TREE_ROOT?TREE_ROOT.path:'');
 function parentDir(d){if(!TREE_ROOT||!d||d===TREE_ROOT.path)return null;const p=dirPath(d);return p===TREE_ROOT.path?'':p;}
 /* верх открытой папки, а она внутри рабочей папки — «наверх» открывает папку выше (как в Проводнике).
    К самой рабочей папке (корню проектов) не поднимаемся — там весь сервер */
-function workUp(){if(typeof WORK==='undefined'||parentDir(curDir)!==null)return null;const c=WORK.cur;if(!c||c.path.length<2||!REFR.h)return null;
-  const w=WORK.list.find(x=>x.id===c.id);const n=w&&w.perm==='granted'?workNodeAt(w,c.path.slice(0,-1)):null;return n?{n,from:c.path[c.path.length-1]}:null;}
-async function workUpGo(u){olog('info','Наверх: '+[workRootOf(u.n).name].concat(u.n.path).join(' / '));curDir='';await openDirHandle(u.n.h);
+function workUp(){if(typeof WORK==='undefined'||WBR||parentDir(curDir)!==null)return null;const c=WORK.cur;if(!c||!c.path.length||!REFR.h)return null;
+  const w=WORK.list.find(x=>x.id===c.id);const n=w&&w.perm==='granted'?workNodeAt(w,c.path.slice(0,-1)):null;return n?{n,from:c.path[c.path.length-1],virt:n.root}:null;}
+async function workUpGo(u){if(u.virt)return workBrowse(u.n,u.from);olog('info','Наверх: '+[workRootOf(u.n).name].concat(u.n.path).join(' / '));curDir='';await openDirHandle(u.n.h,{top:true});
   const t=gridTiles().find(x=>x._dir!==undefined&&!x._it&&fname(x._dir)===u.from.toLowerCase());if(t)kbMark(t);}
 function workUpTile(u){const t=document.createElement('div');t.className='tile ftile up';t._wup=true;t.title='На уровень выше — открыть «'+u.n.name+'» (Backspace)';
   t.innerHTML='<div class="th"><div class="ph fico">⤴</div></div><div class="tx"><div class="nm"></div><div class="meta"></div></div>';
   t.querySelector('.nm').textContent='.. наверх';t.querySelector('.meta').textContent=u.n.name;
   t.onclick=()=>{if(oneClick())workUpGo(u);else kbMark(t);};t.ondblclick=()=>workUpGo(u);return t;}
+/* корень рабочей папки — только плитки папок (заказов), файлы не читаются: список тот же, что в дереве.
+   Щелчок / Enter — открыть заказ; фильтр по имени отбирает папки */
+var WBR=null;
+async function workBrowse(n,from){WBR={n,from:from||null};if(VW.full)setFull(false);VW.idx=-1;
+  if(!n.kids){applyFilter();await workExpand(n);if(WBR&&WBR.n!==n)return;}
+  applyFilter();workRender();$('gridWrap').scrollTop=0;kbZone('files');
+  const t=gridTiles().find(x=>x._wn&&x._wn.name===WBR.from)||gridTiles()[0];if(t)kbMark(t);}
+function wbrOpen(n){if(workIsOpened(n)){WBR=null;workOpen(n);return;}workOpen(n);}   // пока заказ читается, плитки папок остаются на месте
+function wbrTiles(fr,q){const n=WBR.n;
+  if(!n.kids){const d=document.createElement('div');d.className='work-hint';d.textContent=n.busy?'Чтение списка папок…':n.err?'⚠ не читается: '+n.err:'';fr.appendChild(d);return;}
+  for(const k of n.kids){if(q&&!k.name.toLowerCase().includes(q))continue;
+    const t=document.createElement('div');t.className='tile ftile';t._wn=k;t.title=[n.name].concat(k.path).join(' / ')+' — открыть (Enter)';
+    t.innerHTML='<div class="th"><div class="ph fico">📁</div></div><div class="tx"><div class="nm"></div><div class="meta"></div></div>';
+    t.querySelector('.nm').textContent=k.name;t.querySelector('.meta').textContent=workIsOpened(k)?'открыта':'';
+    t.onclick=()=>{if(oneClick())wbrOpen(k);else kbMark(t);};t.ondblclick=()=>wbrOpen(k);fr.appendChild(t);}}
 function folderTiles(){
   const out=[],eff=effDir(),node=NODES.get(eff);if(!node)return out;
   const mk=(name,path,n,up)=>{const t=document.createElement('div');t.className='tile ftile'+(up?' up':'');t.title=up?'На уровень выше (Backspace)':path;t._dir=path;
@@ -2648,6 +2663,7 @@ function applyFilter(){
   const cur=view[VW.idx];
   const q=$('filter').value.trim().toLowerCase(),ty=$('typeSel').value;
   const cf=CMP&&CMP.filter;
+  if(WBR){view=[];VW.idx=-1;const g=$('grid');io.disconnect();g.textContent='';g.classList.remove('cmp2');const fr=document.createDocumentFragment();wbrTiles(fr,q);g.appendChild(fr);scheduleStatus();updateBar();return;}
   const fm=folderMode()&&!q,eff=effDir();
   const inDir=it=>fm?dirPath(it.path)===eff:(!curDir||it.path.startsWith(curDir+'/'));
   view=items.filter(it=>(!cf||cmpMatch(it,cf))&&inDir(it)&&(!q||it.path.toLowerCase().includes(q))&&(!ty||it.type===ty));
@@ -2886,7 +2902,8 @@ function updateStatus(){
   stTimer=0;
   const done=items.filter(i=>i.log).length,bad=items.filter(i=>i.issues).length;
   if(!flashT){const S=$('status');S.textContent='';
-    if(items.length){
+    if(WBR){const n=WBR.n,k=n.kids||[];S.append('Папка: ');const a=document.createElement('a');a.className='crumb here';a.textContent=n.name;S.append(a,' · папок: '+k.length+' · щелчок или Enter — открыть, файлы читаются только у открытой');}
+    else if(items.length){
       // путь как в Проводнике: клик по папке — перейти в неё
       const segs=curDir?curDir.split('/'):(rootLabel()?[items.find(it=>it.path.includes('/'))?.path.split('/')[0]].filter(Boolean):[]);
       const multi=!curDir&&rootLabel().startsWith('Папки');
@@ -2895,7 +2912,7 @@ function updateStatus(){
         if(typeof WORK!=='undefined'&&WORK.cur){const w=WORK.list.find(x=>x.id===WORK.cur.id);   // путь от рабочей папки — как адресная строка Проводника
           if(w){const up=[w].concat(WORK.cur.path.slice(0,-1).map((g,i)=>({name:g,path:WORK.cur.path.slice(0,i+1)})));
             up.forEach(u=>{const a=document.createElement('a');a.className='crumb';a.textContent=u.name;a.title=u===w?'Рабочая папка «'+w.name+'»':'Открыть «'+u.name+'»';
-              a.onclick=()=>{if(u===w){SET.tree=true;saveSet();w.open=true;renderTree();return;}const n=workNodeAt(w,u.path);if(n)workOpen(n);};S.append(a,' / ');});}}segs.forEach((g,i)=>{if(i)S.append(' / ');const a=document.createElement('a');a.className='crumb';a.textContent=g;
+              a.onclick=()=>{if(u===w){if(w.perm==='granted')workBrowse(w,WORK.cur.path[0]);return;}const n=workNodeAt(w,u.path);if(n)workOpen(n);};S.append(a,' / ');});}}segs.forEach((g,i)=>{if(i)S.append(' / ');const a=document.createElement('a');a.className='crumb';a.textContent=g;
         const d=segs.slice(0,i+1).join('/');a.title='Перейти в «'+g+'»';if(d===curDir||(!curDir&&i===segs.length-1))a.classList.add('here');a.onclick=()=>{if(d!==curDir)setDir(d);};S.append(a);});S.append(' · ');}
       const pdfs=view.filter(it=>it.type==='pdf'),known=pdfs.filter(it=>it.np),sh=known.reduce((a,it)=>a+it.np,0),unk=pdfs.length-known.length;
       S.append(`Файлов: ${items.length}${view.length!==items.length?' (показано '+view.length+')':''}`+(pdfs.length?` · листов PDF: ${sh}${unk?' + ещё '+unk+' не прочитано':''}`:'')+` · проверено: ${done} · с замечаниями: ${bad}`);}}
@@ -2933,7 +2950,7 @@ function renderLog(){
     `Проверено ${done} из ${items.length}. Файлы проверяются, когда их миниатюры появляются на экране, или кнопкой «Проверить все файлы».`;
 }
 $('btnLog').onclick=()=>openLog();
-const APP_VERSION='4.10.5',APP_DATE='15.12.2026';   // подставляются при сборке из шапки (head.part); VERSION в sw.js — та же
+const APP_VERSION='4.10.6',APP_DATE='15.12.2026';   // подставляются при сборке из шапки (head.part); VERSION в sw.js — та же
 $('verSet').textContent='Версия '+APP_VERSION+' от '+APP_DATE;
 $('setLog').onclick=()=>{$('setPanel').hidden=true;openLog();};
 $('noteBox').addEventListener('click',e=>{if(e.target.id==='noteBox')$('noteBox').hidden=true;});
@@ -3041,14 +3058,14 @@ async function rememberRoot(h){
   }catch(e){return null;}
 }
 var OPENTOK=0;   // последнее открытие главное: начатое раньше и ещё не дочитанное — отменяется
-async function openDirHandle(h){
+async function openDirHandle(h,opt={}){
   const tok=++OPENTOK;
   $('status').textContent='Чтение папки «'+h.name+'»…';const t0=performance.now();
   try{olog('info','Разрешение на чтение «'+h.name+'»: '+await h.queryPermission({mode:'read'}));}catch(e){}
   const out=[];out.tok=tok;walkShown=0;try{await walkTop(h,out);}catch(e){if(e&&e.cancel){olog('info','«'+h.name+'»: чтение отменено — выбрана другая папка');return;}olog('error','«'+h.name+'» не читается: '+errTxt(e));updateStatus();readFail('folder',h.name,e);return;}
   if(tok!==OPENTOK){olog('info','«'+h.name+'»: чтение отменено — выбрана другая папка');return;}
   const rid=await withTO(rememberRoot(h),5000).catch(e=>{olog('warn','Не удалось запомнить папку для «Недавних»: '+errTxt(e));return null;});if(rid)ROOTH.set(rid,h);
-  setFiles(out,{rid,rootName:h.name,folder:true});REFR.h=h;REFR.t=Date.now();updRefr();workLocate(h);
+  setFiles(out,{rid,rootName:h.name,folder:true,top:!!opt.top});REFR.h=h;REFR.t=Date.now();updRefr();workLocate(h);
   if(rid&&!FOLLOW)LS.set('lastRoot',{rid,name:h.name});
   readDone(h.name,out,t0);
 }
@@ -3905,7 +3922,7 @@ function renderTree(){
   if(hasWork){workRender();workSync();}
 }
 function setDir(d){
-  curDir=d;for(let p=d;p;p=p.includes('/')?p.slice(0,p.lastIndexOf('/')):'')treeOpen.add(p);
+  WBR=null;curDir=d;for(let p=d;p;p=p.includes('/')?p.slice(0,p.lastIndexOf('/')):'')treeOpen.add(p);
   renderTree();applyFilter();$('gridWrap').scrollTop=0;
   if(docked()&&view.length&&VW.idx<0)showItem(0);
   const sel=$('treeBody').querySelector('.tr.sel');if(sel)sel.scrollIntoView({block:'nearest'});
@@ -5779,8 +5796,8 @@ document.addEventListener('keydown',e=>{
   }
   if(!FOLLOW&&!VW.full&&KB.zone==='tree'&&!$('tree').hidden){if(treeKey(k)){e.preventDefault();return;}}
   if(!FOLLOW&&!VW.full&&k==='Backspace'){e.preventDefault();if(!goUp())toTree();return;}
-  const tileNav=!FOLLOW&&(!viewerShown()||(docked()&&!VW.full&&folderMode()));  // курсор по плиткам: без окна просмотра, а «по папкам» — и с окном рядом
-  if(!FOLLOW&&!view.length&&!(folderMode()&&gridTiles().length&&tileNav))return;
+  const tileNav=!FOLLOW&&(!viewerShown()||(docked()&&!VW.full&&(folderMode()||WBR)));  // курсор по плиткам: без окна просмотра, а «по папкам» — и с окном рядом
+  if(!FOLLOW&&!view.length&&!((folderMode()||WBR)&&gridTiles().length&&tileNav))return;
   if(tileNav){ // сетка/список без окна просмотра: курсор по плиткам (папки и файлы), Enter или пробел — открыть
     const ts=gridTiles(),list=SET.layout==='list',cols=list?1:gridCols();
     let i=ts.findIndex(t=>t.classList.contains('cur')),h=true;
@@ -5794,7 +5811,7 @@ document.addEventListener('keydown',e=>{
     else if(k==='Home')i=0;else if(k==='End')i=ts.length-1;
     else if(k==='PageDown')i=(i<0?0:i)+cols*pageRows();else if(k==='PageUp')i=(i<0?0:i)-cols*pageRows();
     else if((k==='Enter'||k===' ')&&i>=0){e.preventDefault();const t=ts[i];
-      if(t._wup)goUp();else if(t._dir!==undefined&&!t._it)goDir(t._dir,t.classList.contains('up')?curDir:null);else{if(VW.idx!==view.indexOf(t._it)||!docked())showItem(view.indexOf(t._it));setFull(true);}return;}
+      if(t._wn)wbrOpen(t._wn);else if(t._wup)goUp();else if(t._dir!==undefined&&!t._it)goDir(t._dir,t.classList.contains('up')?curDir:null);else{if(VW.idx!==view.indexOf(t._it)||!docked())showItem(view.indexOf(t._it));setFull(true);}return;}
     else h=false;
     if(h){e.preventDefault();kbMark(ts[Math.min(Math.max(i,0),ts.length-1)]);}
     return;
@@ -5951,7 +5968,7 @@ async function workPerm(n){try{n.perm=await n.h.requestPermission({mode:'read'})
 const workRootOf=n=>n.root?n:n.wroot;
 const workKey=n=>workRootOf(n).id+':'+n.path.join('/');
 function workTarget(){const c=WORK.cur;if(!c)return null;return c.path.concat(curDir?curDir.split('/').slice(1):[]);}   // где вы сейчас: открытая папка + подпапка, в которую перешли
-function workIsHere(n){const t=workTarget();return !!t&&WORK.cur.id===workRootOf(n).id&&t.join('/')===n.path.join('/');}
+function workIsHere(n){if(WBR)return n===WBR.n;const t=workTarget();return !!t&&WORK.cur.id===workRootOf(n).id&&t.join('/')===n.path.join('/');}
 function workIsOpened(n){return WORK.cur&&WORK.cur.id===workRootOf(n).id&&WORK.cur.path.join('/')===n.path.join('/');}
 function workCount(n){   // сколько DXF/PDF в папке открытого заказа (как в дереве «Папки»)
   const c=WORK.cur;if(!c||c.id!==workRootOf(n).id||!REFR.h||typeof NODES==='undefined')return '';
