@@ -438,7 +438,7 @@ function mtBar(list){
   for(const it of list){const m=mtInfo(it);if(!m)continue;const k=mtKey(it);const g=G.get(k)||{m,n:0,q:0,p:new Set()};g.n++;g.q+=m.qty||0;G.set(k,g);}
   if(md!=='dxf')for(const it of list)if(it.type==='pdf')for(const k of mtKeys(it)){const g=G.get(k);if(g)g.p.add(it);}
   const B=$('mtBar');B.textContent='';
-  if(G.size<1){MTF.clear();MTM=false;B.hidden=!folderMode();if(!B.hidden)fldSeg(B);return;}
+  if(G.size<1){MTF.clear();MTM=false;B.hidden=!fldNeed();if(!B.hidden)fldSeg(B);return;}
   B.hidden=false;for(const k of [...MTF])if(!G.has(k))MTF.delete(k);
   const groups=[...G].sort((a,b)=>a[1].m.mat.localeCompare(b[1].m.mat,'ru')||mtNum(a[1].m.thk)-mtNum(b[1].m.thk));
   const cnt=g=>md==='dxf'?String(g.n):md==='pdf'?String(g.p.size):g.n+' + '+g.p.size;
@@ -466,10 +466,12 @@ function mtBar(list){
   B.appendChild(sw);
   const so=document.createElement('label');so.className='mt-s';so.innerHTML='<input type="checkbox"> сортировать по материалу и толщине';
   so.querySelector('input').checked=!!SET.sortMt;so.querySelector('input').onchange=e=>{SET.sortMt=e.target.checked;saveSet();applyFilter();};B.appendChild(so);
-  if(folderMode())fldSeg(B);
+  if(fldNeed())fldSeg(B);
 }
 /* «По папкам»: какие папки показывать плитками — все (и без DXF/PDF), с DXF, с PDF, с DXF или PDF */
 const fldShow=()=>SET.fldShow||'all';
+function fldNeed(){if(!folderMode())return false;const eff=effDir(),n=NODES.get(eff);if(n&&n.kids.size)return true;   // фильтр папок — только там, где есть подпапки
+  const w=typeof workDirNode==='function'&&workDirNode(eff);return !!(w&&w.kids&&w.kids.length);}
 function fldSeg(B){const l=document.createElement('span');l.className='mt-l mt-l2';l.textContent='Папки:';B.appendChild(l);
   const sw=document.createElement('span');sw.className='seg mt-w';sw.title='Какие папки показывать плитками';
   for(const [v,t,ti] of [['all','все','все папки, и без DXF / PDF — как в Проводнике'],['dxf','с DXF','только папки, где есть DXF (и во вложенных)'],['pdf','с PDF','только папки, где есть PDF (и во вложенных)'],['any','с DXF или PDF','только папки, где есть DXF или PDF']]){

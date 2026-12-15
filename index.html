@@ -356,7 +356,7 @@ body.mui #status.flash{pointer-events:none;position:fixed;left:50%;transform:tra
 </head>
 <body>
 <header>
-  <div class="brand">DXF <small>+PDF · v4.10.9</small></div>
+  <div class="brand">DXF <small>+PDF · v4.10.10</small></div>
   <!-- открыть -->
   <span class="grp">
     <span class="mwrap"><button id="btnOpen" title="Открыть папку или файлы">📂 <span class="lbl a">Открыть</span> ▾</button>
@@ -654,7 +654,7 @@ body.mui #status.flash{pointer-events:none;position:fixed;left:50%;transform:tra
   <ul><li><b>Щелчок по папке заказа</b> — открыть её, без окна выбора Chrome. Дерево одно, как в Проводнике: открытая папка помечена «открыта» (рядом — сколько в ней DXF и PDF), а строка, где вы сейчас, подсвечена. Переходите в подпапку щелчком в дереве, значком папки в списке или по пути в строке состояния — дерево раскрывается следом.</li>
   <li>Путь в строке состояния начинается от рабочей папки: щелчок по любой папке пути открывает её.</li>
   <li><b>Обновление дерева:</b> ⟳ / <kbd>F5</kbd> и автообновление (⚙) перечитывают и раскрытые папки дерева — новые папки на сервере появляются, удалённые исчезают. Свернули и снова раскрыли ▸ — этот уровень тоже перечитывается.</li>
-  <li>Открыли конечную папку (например, PDF заказа) — первой стоит плитка <b>«.. наверх»</b>; она и <kbd>Backspace</kbd> открывают папку выше. Из заказа наверх — корень рабочей папки: заголовок «🗄 … — корень рабочей папки», крупные плитки заказов с голубым значком (обычные папки — жёлтые 📁), файлы не читаются (мгновенно); у заказа, из которого вышли, — «загружен · файлов: N». Заголовок закреплён и не уезжает при прокрутке. Внутри заказа (режим «По папкам») видны и папки без DXF/PDF — бледные, с подписью «нет DXF / PDF», как в Проводнике. Какие папки показывать, выбирается в строке над списком: <b>Папки: все · с DXF · с PDF · с DXF или PDF</b>; на плитке папки — сколько в ней DXF и PDF (со вложенными). Заказ из рабочих папок всегда открывается с самого верха, а не в подпапке, где были в прошлый раз. Стрелки и <kbd>Enter</kbd> (или щелчок) — открыть заказ, фильтр по имени отбирает папки. Так можно ходить по заказам, не переходя в дерево. То же — щелчок по имени рабочей папки в строке пути.</li>
+  <li>Открыли конечную папку (например, PDF заказа) — первой стоит плитка <b>«.. наверх»</b>; она и <kbd>Backspace</kbd> открывают папку выше. Из заказа наверх — корень рабочей папки: заголовок «🗄 … — корень рабочей папки», крупные плитки заказов с голубым значком (обычные папки — жёлтые 📁), файлы не читаются (мгновенно); у заказа, из которого вышли, — «загружен · файлов: N». Заголовок закреплён и не уезжает при прокрутке. Внутри заказа (режим «По папкам») видны и папки без DXF/PDF — бледные, с подписью «нет DXF / PDF», как в Проводнике. Какие папки показывать, выбирается в строке над списком: <b>Папки: все · с DXF · с PDF · с DXF или PDF</b> (есть только там, где есть подпапки); на плитке папки — сколько в ней DXF и PDF (со вложенными). Заказ из рабочих папок всегда открывается с самого верха, а не в подпапке, где были в прошлый раз. Стрелки и <kbd>Enter</kbd> (или щелчок) — открыть заказ, фильтр по имени отбирает папки. Так можно ходить по заказам, не переходя в дерево. То же — щелчок по имени рабочей папки в строке пути.</li>
   <li><b>свернуть</b> над деревом — всё дерево до первого уровня; свёрнутое остаётся свёрнутым (дерево само путь не раскрывает, пока вы не перейдёте в другую папку). <b>развернуть</b> — открытый заказ со всеми вложенными (до 3 уровней, не больше 300 папок); если заказ не открыт — рабочие папки на уровень глубже. <kbd>Ctrl</kbd>+щелчок по ▸ / ▾ — любая папка со всеми вложенными.</li>
   <li>Если щёлкнуть другую папку, пока предыдущая ещё читается с сервера, откроется та, что выбрана последней: прежнее чтение отменяется.</li>
   <li>Щелчок по подпапке <b>внутри открытого заказа</b> — перейти в неё (как в дереве «Папки»), без перечитывания.</li>
@@ -2646,7 +2646,7 @@ function mtBar(list){
   for(const it of list){const m=mtInfo(it);if(!m)continue;const k=mtKey(it);const g=G.get(k)||{m,n:0,q:0,p:new Set()};g.n++;g.q+=m.qty||0;G.set(k,g);}
   if(md!=='dxf')for(const it of list)if(it.type==='pdf')for(const k of mtKeys(it)){const g=G.get(k);if(g)g.p.add(it);}
   const B=$('mtBar');B.textContent='';
-  if(G.size<1){MTF.clear();MTM=false;B.hidden=!folderMode();if(!B.hidden)fldSeg(B);return;}
+  if(G.size<1){MTF.clear();MTM=false;B.hidden=!fldNeed();if(!B.hidden)fldSeg(B);return;}
   B.hidden=false;for(const k of [...MTF])if(!G.has(k))MTF.delete(k);
   const groups=[...G].sort((a,b)=>a[1].m.mat.localeCompare(b[1].m.mat,'ru')||mtNum(a[1].m.thk)-mtNum(b[1].m.thk));
   const cnt=g=>md==='dxf'?String(g.n):md==='pdf'?String(g.p.size):g.n+' + '+g.p.size;
@@ -2674,10 +2674,12 @@ function mtBar(list){
   B.appendChild(sw);
   const so=document.createElement('label');so.className='mt-s';so.innerHTML='<input type="checkbox"> сортировать по материалу и толщине';
   so.querySelector('input').checked=!!SET.sortMt;so.querySelector('input').onchange=e=>{SET.sortMt=e.target.checked;saveSet();applyFilter();};B.appendChild(so);
-  if(folderMode())fldSeg(B);
+  if(fldNeed())fldSeg(B);
 }
 /* «По папкам»: какие папки показывать плитками — все (и без DXF/PDF), с DXF, с PDF, с DXF или PDF */
 const fldShow=()=>SET.fldShow||'all';
+function fldNeed(){if(!folderMode())return false;const eff=effDir(),n=NODES.get(eff);if(n&&n.kids.size)return true;   // фильтр папок — только там, где есть подпапки
+  const w=typeof workDirNode==='function'&&workDirNode(eff);return !!(w&&w.kids&&w.kids.length);}
 function fldSeg(B){const l=document.createElement('span');l.className='mt-l mt-l2';l.textContent='Папки:';B.appendChild(l);
   const sw=document.createElement('span');sw.className='seg mt-w';sw.title='Какие папки показывать плитками';
   for(const [v,t,ti] of [['all','все','все папки, и без DXF / PDF — как в Проводнике'],['dxf','с DXF','только папки, где есть DXF (и во вложенных)'],['pdf','с PDF','только папки, где есть PDF (и во вложенных)'],['any','с DXF или PDF','только папки, где есть DXF или PDF']]){
@@ -2981,7 +2983,7 @@ function renderLog(){
     `Проверено ${done} из ${items.length}. Файлы проверяются, когда их миниатюры появляются на экране, или кнопкой «Проверить все файлы».`;
 }
 $('btnLog').onclick=()=>openLog();
-const APP_VERSION='4.10.9',APP_DATE='15.12.2026';   // подставляются при сборке из шапки (head.part); VERSION в sw.js — та же
+const APP_VERSION='4.10.10',APP_DATE='15.12.2026';   // подставляются при сборке из шапки (head.part); VERSION в sw.js — та же
 $('verSet').textContent='Версия '+APP_VERSION+' от '+APP_DATE;
 $('setLog').onclick=()=>{$('setPanel').hidden=true;openLog();};
 $('noteBox').addEventListener('click',e=>{if(e.target.id==='noteBox')$('noteBox').hidden=true;});
