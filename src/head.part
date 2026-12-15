@@ -125,8 +125,8 @@ body.kbtree .tr.sel{outline:2px solid var(--acc);outline-offset:-2px}
 .wr .wx{visibility:hidden;padding:0 5px;font-size:11px;color:var(--mut);background:none;border:none}.wr:hover .wx{visibility:visible}.wr .wx:hover{color:var(--fg)}
 .wr .wperm{font-size:11px;padding:1px 6px;margin-left:4px}.wr .wmsg{color:var(--mut);font-size:11px;padding-left:4px;white-space:normal}.wr.wait .tn{color:var(--mut)}
 .work-hint{padding:4px 10px 8px;color:var(--mut);font-size:11px;line-height:1.35}
-.wbr-h{grid-column:1/-1;display:flex;align-items:baseline;gap:8px;padding:6px 8px 8px;border-bottom:1px solid var(--line2);margin-bottom:6px;font-size:15px;font-weight:600}.wbr-h small{font-size:12px;font-weight:400;color:var(--mut)}
-.wproj .wpi{width:64px;height:54px}#grid.list .wproj{padding:7px 8px 7px 4px}#grid.list .wproj .wpi{width:40px;height:34px}#grid.list .wproj .nm{font-size:15px}
+.wbr-h{position:sticky;top:-8px;z-index:3;background:var(--bg);grid-column:1/-1;display:flex;align-items:baseline;gap:8px;padding:14px 8px 8px;margin-top:-8px;border-bottom:1px solid var(--line2);margin-bottom:6px;font-size:15px;font-weight:600}.wbr-h small{font-size:12px;font-weight:400;color:var(--mut)}
+.wproj{scroll-margin-top:48px}.ftile.empty{opacity:.55}.wproj .wpi{width:64px;height:54px}#grid.list .wproj{padding:7px 8px 7px 4px}#grid.list .wproj .wpi{width:40px;height:34px}#grid.list .wproj .nm{font-size:15px}
 .tree-h button{padding:2px 7px;font-size:12px}
 main#gridWrap{flex:1;overflow:auto;padding:8px;min-height:0;min-width:0}
 body.explorer main#gridWrap{flex:none;width:var(--listw);padding:4px}
@@ -353,7 +353,7 @@ body.mui #status.flash{pointer-events:none;position:fixed;left:50%;transform:tra
 </head>
 <body>
 <header>
-  <div class="brand">DXF <small>+PDF · v4.10.7</small></div>
+  <div class="brand">DXF <small>+PDF · v4.10.8</small></div>
   <!-- открыть -->
   <span class="grp">
     <span class="mwrap"><button id="btnOpen" title="Открыть папку или файлы">📂 <span class="lbl a">Открыть</span> ▾</button>

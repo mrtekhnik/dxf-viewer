@@ -128,8 +128,8 @@ body.kbtree .tr.sel{outline:2px solid var(--acc);outline-offset:-2px}
 .wr .wx{visibility:hidden;padding:0 5px;font-size:11px;color:var(--mut);background:none;border:none}.wr:hover .wx{visibility:visible}.wr .wx:hover{color:var(--fg)}
 .wr .wperm{font-size:11px;padding:1px 6px;margin-left:4px}.wr .wmsg{color:var(--mut);font-size:11px;padding-left:4px;white-space:normal}.wr.wait .tn{color:var(--mut)}
 .work-hint{padding:4px 10px 8px;color:var(--mut);font-size:11px;line-height:1.35}
-.wbr-h{grid-column:1/-1;display:flex;align-items:baseline;gap:8px;padding:6px 8px 8px;border-bottom:1px solid var(--line2);margin-bottom:6px;font-size:15px;font-weight:600}.wbr-h small{font-size:12px;font-weight:400;color:var(--mut)}
-.wproj .wpi{width:64px;height:54px}#grid.list .wproj{padding:7px 8px 7px 4px}#grid.list .wproj .wpi{width:40px;height:34px}#grid.list .wproj .nm{font-size:15px}
+.wbr-h{position:sticky;top:-8px;z-index:3;background:var(--bg);grid-column:1/-1;display:flex;align-items:baseline;gap:8px;padding:14px 8px 8px;margin-top:-8px;border-bottom:1px solid var(--line2);margin-bottom:6px;font-size:15px;font-weight:600}.wbr-h small{font-size:12px;font-weight:400;color:var(--mut)}
+.wproj{scroll-margin-top:48px}.ftile.empty{opacity:.55}.wproj .wpi{width:64px;height:54px}#grid.list .wproj{padding:7px 8px 7px 4px}#grid.list .wproj .wpi{width:40px;height:34px}#grid.list .wproj .nm{font-size:15px}
 .tree-h button{padding:2px 7px;font-size:12px}
 main#gridWrap{flex:1;overflow:auto;padding:8px;min-height:0;min-width:0}
 body.explorer main#gridWrap{flex:none;width:var(--listw);padding:4px}
@@ -356,7 +356,7 @@ body.mui #status.flash{pointer-events:none;position:fixed;left:50%;transform:tra
 </head>
 <body>
 <header>
-  <div class="brand">DXF <small>+PDF · v4.10.7</small></div>
+  <div class="brand">DXF <small>+PDF · v4.10.8</small></div>
   <!-- открыть -->
   <span class="grp">
     <span class="mwrap"><button id="btnOpen" title="Открыть папку или файлы">📂 <span class="lbl a">Открыть</span> ▾</button>
@@ -654,7 +654,7 @@ body.mui #status.flash{pointer-events:none;position:fixed;left:50%;transform:tra
   <ul><li><b>Щелчок по папке заказа</b> — открыть её, без окна выбора Chrome. Дерево одно, как в Проводнике: открытая папка помечена «открыта» (рядом — сколько в ней DXF и PDF), а строка, где вы сейчас, подсвечена. Переходите в подпапку щелчком в дереве, значком папки в списке или по пути в строке состояния — дерево раскрывается следом.</li>
   <li>Путь в строке состояния начинается от рабочей папки: щелчок по любой папке пути открывает её.</li>
   <li><b>Обновление дерева:</b> ⟳ / <kbd>F5</kbd> и автообновление (⚙) перечитывают и раскрытые папки дерева — новые папки на сервере появляются, удалённые исчезают. Свернули и снова раскрыли ▸ — этот уровень тоже перечитывается.</li>
-  <li>Открыли конечную папку (например, PDF заказа) — первой стоит плитка <b>«.. наверх»</b>; она и <kbd>Backspace</kbd> открывают папку выше. Из заказа наверх — корень рабочей папки: заголовок «🗄 … — корень рабочей папки», крупные плитки заказов с голубым значком (обычные папки — жёлтые 📁), файлы не читаются (мгновенно); у заказа, из которого вышли, — «загружен · файлов: N». Стрелки и <kbd>Enter</kbd> (или щелчок) — открыть заказ, фильтр по имени отбирает папки. Так можно ходить по заказам, не переходя в дерево. То же — щелчок по имени рабочей папки в строке пути.</li>
+  <li>Открыли конечную папку (например, PDF заказа) — первой стоит плитка <b>«.. наверх»</b>; она и <kbd>Backspace</kbd> открывают папку выше. Из заказа наверх — корень рабочей папки: заголовок «🗄 … — корень рабочей папки», крупные плитки заказов с голубым значком (обычные папки — жёлтые 📁), файлы не читаются (мгновенно); у заказа, из которого вышли, — «загружен · файлов: N». Заголовок закреплён и не уезжает при прокрутке. Внутри заказа (режим «По папкам») видны и папки без DXF/PDF — бледные, с подписью «нет DXF / PDF», как в Проводнике. Стрелки и <kbd>Enter</kbd> (или щелчок) — открыть заказ, фильтр по имени отбирает папки. Так можно ходить по заказам, не переходя в дерево. То же — щелчок по имени рабочей папки в строке пути.</li>
   <li><b>свернуть</b> над деревом — всё дерево до первого уровня; свёрнутое остаётся свёрнутым (дерево само путь не раскрывает, пока вы не перейдёте в другую папку). <b>развернуть</b> — открытый заказ со всеми вложенными (до 3 уровней, не больше 300 папок); если заказ не открыт — рабочие папки на уровень глубже. <kbd>Ctrl</kbd>+щелчок по ▸ / ▾ — любая папка со всеми вложенными.</li>
   <li>Если щёлкнуть другую папку, пока предыдущая ещё читается с сервера, откроется та, что выбрана последней: прежнее чтение отменяется.</li>
   <li>Щелчок по подпапке <b>внутри открытого заказа</b> — перейти в неё (как в дереве «Папки»), без перечитывания.</li>
@@ -2597,9 +2597,18 @@ function folderTiles(){
     t.querySelector('.fico').textContent=up?'⤴':'📁';t.querySelector('.nm').textContent=name;t.querySelector('.meta').textContent=up?'':'файлов: '+n;
     t.onclick=()=>{if(oneClick())goDir(path,up?eff:null);else kbMark(t);};t.ondblclick=()=>goDir(path,up?eff:null);return t;};
   const pd=parentDir(curDir);if(pd!==null)out.push(mk('.. наверх',pd,0,true));
-  for(const k of [...node.kids.values()].sort(byName))out.push(mk(k.name,k.path,k.n,false));
+  const L=[...node.kids.values()].map(k=>({name:k.name,k}));
+  {const wn=workDirNode(eff);   // в рабочих папках — и папки без DXF/PDF, как в Проводнике (их знает дерево)
+    if(wn&&!wn.kids&&!wn.busy&&!wn.err)workExpand(wn).then(()=>{if(effDir()===eff&&!WBR)applyFilter();});
+    if(wn&&wn.kids){const has=new Set(L.map(x=>x.name.toLowerCase()));for(const c of wn.kids)if(!has.has(c.name.toLowerCase()))L.push({name:c.name,w:c});}}
+  L.sort(byName);
+  for(const x of L){if(x.k){out.push(mk(x.k.name,x.k.path,x.k.n,false));continue;}
+    const t=mk(x.name,null,0,false);t.classList.add('empty');t._dir=undefined;t._empty=x.name;t.title=x.name+' — здесь и во вложенных папках нет DXF и PDF';t.querySelector('.meta').textContent='нет DXF / PDF';
+    t.onclick=t.ondblclick=()=>{kbMark(t);flash('В «'+x.name+'» и вложенных папках нет DXF и PDF');};out.push(t);}
   return out;
 }
+function workDirNode(eff){if(typeof WORK==='undefined'||!WORK.cur)return null;const w=WORK.list.find(x=>x.id===WORK.cur.id);if(!w||w.perm!=='granted')return null;
+  return workNodeAt(w,WORK.cur.path.concat(eff.split('/').slice(1).filter(Boolean)));}
 const gridTiles=()=>[...$('grid').children].filter(x=>!x.classList.contains('wbr-h'));
 function goDir(d,from){ // перейти в папку; from — откуда пришли (подсветить её плитку)
   VW.idx=-1;setDir(d);
@@ -2960,7 +2969,7 @@ function renderLog(){
     `Проверено ${done} из ${items.length}. Файлы проверяются, когда их миниатюры появляются на экране, или кнопкой «Проверить все файлы».`;
 }
 $('btnLog').onclick=()=>openLog();
-const APP_VERSION='4.10.7',APP_DATE='15.12.2026';   // подставляются при сборке из шапки (head.part); VERSION в sw.js — та же
+const APP_VERSION='4.10.8',APP_DATE='15.12.2026';   // подставляются при сборке из шапки (head.part); VERSION в sw.js — та же
 $('verSet').textContent='Версия '+APP_VERSION+' от '+APP_DATE;
 $('setLog').onclick=()=>{$('setPanel').hidden=true;openLog();};
 $('noteBox').addEventListener('click',e=>{if(e.target.id==='noteBox')$('noteBox').hidden=true;});
@@ -5823,7 +5832,7 @@ document.addEventListener('keydown',e=>{
     else if(k==='Home')i=0;else if(k==='End')i=ts.length-1;
     else if(k==='PageDown')i=(i<0?0:i)+cols*pageRows();else if(k==='PageUp')i=(i<0?0:i)-cols*pageRows();
     else if((k==='Enter'||k===' ')&&i>=0){e.preventDefault();const t=ts[i];
-      if(t._wn)wbrOpen(t._wn);else if(t._wup)goUp();else if(t._dir!==undefined&&!t._it)goDir(t._dir,t.classList.contains('up')?curDir:null);else{if(VW.idx!==view.indexOf(t._it)||!docked())showItem(view.indexOf(t._it));setFull(true);}return;}
+      if(t._empty)t.onclick();else if(t._wn)wbrOpen(t._wn);else if(t._wup)goUp();else if(t._dir!==undefined&&!t._it)goDir(t._dir,t.classList.contains('up')?curDir:null);else{if(VW.idx!==view.indexOf(t._it)||!docked())showItem(view.indexOf(t._it));setFull(true);}return;}
     else h=false;
     if(h){e.preventDefault();kbMark(ts[Math.min(Math.max(i,0),ts.length-1)]);}
     return;
@@ -6012,7 +6021,10 @@ async function workLocate(h){   // открыли папку любым спос
     try{if(await withTO(w.h.isSameEntry(h),1500))p=[];else p=await withTO(w.h.resolve(h),2000);}catch(e){p=null;}
     if(p){WORK.cur={id:w.id,path:p};let n=w;n.open=true;if(!n.kids)await workExpand(n);
       for(const seg of p.slice(0,-1)){const k=(n.kids||[]).find(x=>x.name===seg);if(!k)break;k.open=true;if(!k.kids)await workExpand(k);n=k;}
-      renderTree();workUpSync();return;}}
+      renderTree();workUpSync();
+      {const me=p.length?(n.kids||[]).find(x=>x.name===p[p.length-1]):w;   // список подпапок открытой папки — свежий (папки без DXF/PDF плитками)
+        if(me&&me.kids&&!me.busy)workExpand(me,true).then(()=>{if(folderMode()&&!WBR)applyFilter();});}
+      return;}}
   WORK.cur=null;renderTree();workUpSync();
 }
 function workUpSync(){if(!!workUp()!==gridTiles().some(t=>t._wup))applyFilter();}   // плитка «.. наверх» — когда стало известно, где папка в рабочих

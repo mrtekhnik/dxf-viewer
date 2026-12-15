@@ -91,6 +91,13 @@ async def main():
       await pg.keyboard.press('ArrowRight'); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(2000)
       r=await pg.evaluate("[!!WBR,items.map(x=>x.path),WORK.cur.path,window._n]"); print('открыть из корня',r)
       if r[0] or r[1]!=['Заказ2/АЮИА.100-01.02-St-3-K2.dxf'] or r[2]!=['Заказ2'] or r[3]!=1: errs.append('открыть из корня: '+str(r))
+      # папка заказа без DXF/PDF тоже видна плиткой (как в Проводнике), заголовок корня закреплён
+      await pg.evaluate("(async()=>{const z=await window.__W.getDirectoryHandle('Заказ1');await (await z.getDirectoryHandle('Пустая',{create:true})).getDirectoryHandle('Вложенная',{create:true});})()")
+      await pg.keyboard.press('Backspace'); await pg.wait_for_timeout(800)
+      await pg.locator('#grid .tile',has_text='Заказ1').dblclick(); await pg.wait_for_timeout(2500)
+      await pg.evaluate("SET.browse='folders';saveSet();setDir('');0"); await pg.wait_for_timeout(1500)
+      e=await pg.evaluate("[...document.querySelectorAll('#grid .tile')].map(t=>t.textContent)"); print('пустая',e)
+      if not any('Пустая' in x and 'нет DXF' in x for x in e) or not any('PDFфайлов' in x for x in e): errs.append('пустая папка: '+str(e))
       await b.close()
   finally: srv.terminate()
   print('errors',errs)

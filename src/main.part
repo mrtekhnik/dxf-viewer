@@ -389,9 +389,18 @@ function folderTiles(){
     t.querySelector('.fico').textContent=up?'⤴':'📁';t.querySelector('.nm').textContent=name;t.querySelector('.meta').textContent=up?'':'файлов: '+n;
     t.onclick=()=>{if(oneClick())goDir(path,up?eff:null);else kbMark(t);};t.ondblclick=()=>goDir(path,up?eff:null);return t;};
   const pd=parentDir(curDir);if(pd!==null)out.push(mk('.. наверх',pd,0,true));
-  for(const k of [...node.kids.values()].sort(byName))out.push(mk(k.name,k.path,k.n,false));
+  const L=[...node.kids.values()].map(k=>({name:k.name,k}));
+  {const wn=workDirNode(eff);   // в рабочих папках — и папки без DXF/PDF, как в Проводнике (их знает дерево)
+    if(wn&&!wn.kids&&!wn.busy&&!wn.err)workExpand(wn).then(()=>{if(effDir()===eff&&!WBR)applyFilter();});
+    if(wn&&wn.kids){const has=new Set(L.map(x=>x.name.toLowerCase()));for(const c of wn.kids)if(!has.has(c.name.toLowerCase()))L.push({name:c.name,w:c});}}
+  L.sort(byName);
+  for(const x of L){if(x.k){out.push(mk(x.k.name,x.k.path,x.k.n,false));continue;}
+    const t=mk(x.name,null,0,false);t.classList.add('empty');t._dir=undefined;t._empty=x.name;t.title=x.name+' — здесь и во вложенных папках нет DXF и PDF';t.querySelector('.meta').textContent='нет DXF / PDF';
+    t.onclick=t.ondblclick=()=>{kbMark(t);flash('В «'+x.name+'» и вложенных папках нет DXF и PDF');};out.push(t);}
   return out;
 }
+function workDirNode(eff){if(typeof WORK==='undefined'||!WORK.cur)return null;const w=WORK.list.find(x=>x.id===WORK.cur.id);if(!w||w.perm!=='granted')return null;
+  return workNodeAt(w,WORK.cur.path.concat(eff.split('/').slice(1).filter(Boolean)));}
 const gridTiles=()=>[...$('grid').children].filter(x=>!x.classList.contains('wbr-h'));
 function goDir(d,from){ // перейти в папку; from — откуда пришли (подсветить её плитку)
   VW.idx=-1;setDir(d);
@@ -3615,7 +3624,7 @@ document.addEventListener('keydown',e=>{
     else if(k==='Home')i=0;else if(k==='End')i=ts.length-1;
     else if(k==='PageDown')i=(i<0?0:i)+cols*pageRows();else if(k==='PageUp')i=(i<0?0:i)-cols*pageRows();
     else if((k==='Enter'||k===' ')&&i>=0){e.preventDefault();const t=ts[i];
-      if(t._wn)wbrOpen(t._wn);else if(t._wup)goUp();else if(t._dir!==undefined&&!t._it)goDir(t._dir,t.classList.contains('up')?curDir:null);else{if(VW.idx!==view.indexOf(t._it)||!docked())showItem(view.indexOf(t._it));setFull(true);}return;}
+      if(t._empty)t.onclick();else if(t._wn)wbrOpen(t._wn);else if(t._wup)goUp();else if(t._dir!==undefined&&!t._it)goDir(t._dir,t.classList.contains('up')?curDir:null);else{if(VW.idx!==view.indexOf(t._it)||!docked())showItem(view.indexOf(t._it));setFull(true);}return;}
     else h=false;
     if(h){e.preventDefault();kbMark(ts[Math.min(Math.max(i,0),ts.length-1)]);}
     return;
@@ -3804,7 +3813,10 @@ async function workLocate(h){   // открыли папку любым спос
     try{if(await withTO(w.h.isSameEntry(h),1500))p=[];else p=await withTO(w.h.resolve(h),2000);}catch(e){p=null;}
     if(p){WORK.cur={id:w.id,path:p};let n=w;n.open=true;if(!n.kids)await workExpand(n);
       for(const seg of p.slice(0,-1)){const k=(n.kids||[]).find(x=>x.name===seg);if(!k)break;k.open=true;if(!k.kids)await workExpand(k);n=k;}
-      renderTree();workUpSync();return;}}
+      renderTree();workUpSync();
+      {const me=p.length?(n.kids||[]).find(x=>x.name===p[p.length-1]):w;   // список подпапок открытой папки — свежий (папки без DXF/PDF плитками)
+        if(me&&me.kids&&!me.busy)workExpand(me,true).then(()=>{if(folderMode()&&!WBR)applyFilter();});}
+      return;}}
   WORK.cur=null;renderTree();workUpSync();
 }
 function workUpSync(){if(!!workUp()!==gridTiles().some(t=>t._wup))applyFilter();}   // плитка «.. наверх» — когда стало известно, где папка в рабочих
