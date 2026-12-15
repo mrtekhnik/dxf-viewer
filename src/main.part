@@ -472,11 +472,11 @@ function mtBar(list){
 const fldShow=()=>SET.fldShow||'all';
 function fldNeed(){if(!folderMode())return false;const eff=effDir(),n=NODES.get(eff);if(n&&n.kids.size)return true;   // фильтр папок — только там, где есть подпапки
   const w=typeof workDirNode==='function'&&workDirNode(eff);return !!(w&&w.kids&&w.kids.length);}
-function fldSeg(B){const l=document.createElement('span');l.className='mt-l mt-l2';l.textContent='Папки:';B.appendChild(l);
-  const sw=document.createElement('span');sw.className='seg mt-w';sw.title='Какие папки показывать плитками';
-  for(const [v,t,ti] of [['all','все','все папки, и без DXF / PDF — как в Проводнике'],['dxf','с DXF','только папки, где есть DXF (и во вложенных)'],['pdf','с PDF','только папки, где есть PDF (и во вложенных)'],['any','с DXF или PDF','только папки, где есть DXF или PDF']]){
-    const b=document.createElement('button');b.textContent=t;b.title=ti;b.className=fldShow()===v?'on':'';b.onclick=()=>{SET.fldShow=v;saveSet();refilterKeep();};sw.appendChild(b);}
-  B.appendChild(sw);}
+function fldSeg(B){   // справа, отдельной группой; кнопки с промежутками
+  const G=document.createElement('span');G.className='mt-f';const l=document.createElement('span');l.className='mt-l';l.textContent='Папки:';G.appendChild(l);
+  for(const [v,t,ti] of [['all','все','все папки, и без DXF / PDF — как в Проводнике'],['any','с DXF или PDF','только папки, где есть DXF или PDF (и во вложенных)'],['dxf','с DXF','только папки, где есть DXF (и во вложенных)'],['pdf','с PDF','только папки, где есть PDF (и во вложенных)']]){
+    const b=document.createElement('button');b.textContent=t;b.title=ti;b.className=fldShow()===v?'on':'';b.onclick=()=>{SET.fldShow=v;saveSet();refilterKeep();};G.appendChild(b);}
+  B.appendChild(G);}
 const tileKey=t=>t._it?'i:'+t._it.path:t._wup?'up':t.classList.contains('up')?'u':t._dir!==undefined?'d:'+t._dir:t._empty?'e:'+t._empty:t._wn?'w:'+t._wn.name:'';
 function refilterKeep(){   // перерисовать список, не теряя курсор клавиатуры (папки дочитались, фильтр папок…)
   const c=$('grid').querySelector('.tile.cur'),key=c&&tileKey(c),st=$('gridWrap').scrollTop;applyFilter();$('gridWrap').scrollTop=st;
