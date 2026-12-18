@@ -3297,6 +3297,7 @@ function ovInfo(){
   else{e.className='bad';e.textContent='Отличий: '+n;}
   e.title='Совпадает '+Math.floor(r.a.frac*1000)/10+'% контура слева и '+Math.floor(r.b.frac*1000)/10+'% справа · габарит '+sz(r.sizeA)+' и '+sz(r.sizeB)+(r.mir?' · вторая деталь отражена':'')+(r.mirSame?'\nЗеркальная: если отразить вторую деталь, она совпадёт. Зеркальные считаются разными (для гибки это разные детали) — изменить: ⚙ «Зеркальные детали при сравнении DXF». Сравнить отражённую: «вторая» → ⇋.':'')+' · '+OV.ms+' мс';
   $('ovNum').textContent=n?(OV.cur>=0?(OV.cur+1)+' / '+n:''):'';
+  for(const [id,sd] of [['ovEdT','t'],['ovEdB','b'],['ovEdL','l'],['ovEdR','r']])$(id).classList.toggle('on',OV.edge===sd);
   $('ovPrev').disabled=$('ovNext').disabled=$('ovListBtn').disabled=!n;
   const inP=OV.mode!=='over';$('ovListBtn').textContent='Список отличий'+(n?' ('+n+')':'')+(inP?'':' ▾');$('ovListBtn').classList.toggle('on',inP&&n>0&&SET.ovLists!==false);
 }
@@ -3338,10 +3339,15 @@ function ovApply(D){
   if(!OV||!OV.res)return;OV.M=GEO.mul(D,OV.M);OV.D=OV.D?GEO.mul(D,OV.D):D;for(const p of ovPanes())p.draw();
   clearTimeout(OV.t);OV.t=setTimeout(()=>ovStart(OV.M,true),250);
 }
-function ovNudge(p,dx,dy){ovApply([1,0,0,1,dx,dy]);}
-function ovCenterB(){const r=OV.res,L=r.LB;let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;const D=OV.D||[1,0,0,1,0,0];
+function ovNudge(p,dx,dy){OV.edge=null;ovApply([1,0,0,1,dx,dy]);}
+function ovBBB(){const r=OV.res,L=r.LB;let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;const D=OV.D||[1,0,0,1,0,0];
   for(const o of L)for(let i=0;i<o.length;i+=2){const x=D[0]*o[i]+D[2]*o[i+1]+D[4],y=D[1]*o[i]+D[3]*o[i+1]+D[5];x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}
-  return [(x0+x1)/2,(y0+y1)/2];}
+  return [x0,y0,x1,y1];}
+function ovCenterB(){const b=ovBBB();return [(b[0]+b[2])/2,(b[1]+b[3])/2];}
+/* совместить вторую деталь по краю габарита: верх, низ, лево, право (другое направление не трогается) */
+function ovEdge(side){if(!OV||!OV.res)return;const a=OV.res.bbA,b=ovBBB();
+  const d=side==='t'?[0,a[3]-b[3]]:side==='b'?[0,a[1]-b[1]]:side==='l'?[a[0]-b[0],0]:[a[2]-b[2],0];
+  OV.edge=side;ovApply([1,0,0,1,d[0],d[1]]);}
 function ovRot(deg,mir){if(!OV||!OV.res)return;const [cx,cy]=ovCenterB(),a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a),m=mir?-1:1;
   const R=[c*m,s*m,-s,c,0,0];ovApply(GEO.mul([1,0,0,1,cx,cy],GEO.mul(R,[1,0,0,1,-cx,-cy])));}
 function ovPaint(p,c,d){
@@ -3383,7 +3389,8 @@ $('vOv').onclick=()=>{if(OV)ovMode(OV.mode==='over'?'two':'over');else ovStart()
 $('ovMode').onclick=()=>ovMode(OV&&OV.mode==='over'?'two':'over');
 $('ovEnd').onclick=ovEnd;$('ovPrev').onclick=()=>ovGo(-1);$('ovNext').onclick=()=>ovGo(1);
 $('ovListBtn').onclick=()=>{if(OV&&OV.mode!=='over'){SET.ovLists=SET.ovLists===false;saveSet();ovPaneLists();ovInfo();return;}$('ovList').hidden=!$('ovList').hidden;ovRenderList();};   // две панели — списки в окнах; наложение — общий список
-$('ovAuto').onclick=()=>{if(OV){OV.D=null;ovStart(null,false);}};
+$('ovAuto').onclick=()=>{if(OV){OV.D=null;OV.edge=null;ovStart(null,false);}};
+for(const [id,sd] of [['ovEdT','t'],['ovEdB','b'],['ovEdL','l'],['ovEdR','r']])$(id).onclick=()=>ovEdge(sd);
 $('ovRotL').onclick=()=>ovRot(90);$('ovRotR').onclick=()=>ovRot(-90);$('ovMir').onclick=()=>ovRot(0,true);
 $('ovTol').onchange=e=>{SET.tol=+e.target.value;saveSet();if(OV)ovStart(OV.M,true);};
 /* =====================================================================

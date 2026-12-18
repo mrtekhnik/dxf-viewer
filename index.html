@@ -357,7 +357,7 @@ body.mui #status.flash{pointer-events:none;position:fixed;left:50%;transform:tra
 </head>
 <body>
 <header>
-  <div class="brand">DXF <small>+PDF · v4.11</small></div>
+  <div class="brand">DXF <small>+PDF · v4.11.1</small></div>
   <!-- открыть -->
   <span class="grp">
     <span class="mwrap"><button id="btnOpen" title="Открыть папку или файлы">📂 <span class="lbl a">Открыть</span> ▾</button>
@@ -470,7 +470,7 @@ body.mui #status.flash{pointer-events:none;position:fixed;left:50%;transform:tra
     <button id="ovListBtn" title="Все отличия словами — клик по строке приближает это место">Список отличий ▾</button>
     <button id="ovMode" title="Две панели рядом или обе детали в одном окне (N)">Наложение</button>
     <span class="sp"></span>
-    <span class="ovh" title="Сдвинуть вторую деталь: Shift + перетаскивание мышью">вторая (Shift+мышь):</span><span class="xfbox" title="Положение второй детали: Shift+перетаскивание — сдвиг"><button id="ovRotL" title="Вторую деталь на 90° против часовой">⟲</button><button id="ovRotR" title="Вторую деталь на 90° по часовой">⟳</button><button id="ovMir" title="Отразить вторую деталь">⇋</button><button id="ovAuto" title="Подобрать положение заново">Авто</button></span>
+    <span class="ovh" title="Сдвинуть вторую деталь: Shift + перетаскивание мышью">вторая (Shift+мышь):</span><span class="xfbox" title="Положение второй детали: Shift+перетаскивание — сдвиг"><button id="ovRotL" title="Вторую деталь на 90° против часовой">⟲</button><button id="ovRotR" title="Вторую деталь на 90° по часовой">⟳</button><button id="ovMir" title="Отразить вторую деталь">⇋</button><button id="ovEdT" title="Совместить по верху (верхние края габарита)">⤒</button><button id="ovEdB" title="Совместить по низу (нижние края габарита)">⤓</button><button id="ovEdL" title="Совместить по левому краю">⇤</button><button id="ovEdR" title="Совместить по правому краю">⇥</button><button id="ovAuto" title="Подобрать положение заново">Авто</button></span>
     <label title="Расхождение не больше допуска (включительно) считается совпадением">допуск <select id="ovTol"><option>0.001</option><option>0.005</option><option>0.01</option><option>0.02</option><option>0.05</option><option>0.1</option><option>0.2</option><option>0.5</option><option>1</option></select> мм</label>
     <button id="ovEnd" title="Показать файлы как есть, без сравнения контуров (Esc)">✕</button>
   </div>
@@ -958,6 +958,7 @@ body.mui #status.flash{pointer-events:none;position:fixed;left:50%;transform:tra
 <ul>
 <li>Детали совмещаются сами: сдвиг, поворот на любой угол, в том числе по отверстиям и скруглениям, если деталь заметно переделана. Главное — наружный контур: у похожих деталей разной ширины совмещается совпадающий край (например, весь верх), а не середина, и отличие видно только там, где деталь действительно другая.</li>
 <li><b>Зеркальные детали</b> по умолчанию <b>разные</b> (для гибки это разные детали): вместо «Совпадает» пишется «⇋ Зеркальная деталь — отражённая совпадает», в сравнении папок — «зеркальная деталь». Считать их одинаковыми — ⚙ «Зеркальные детали при сравнении DXF»; тогда пишется «✓ Совпадает зеркально».</li>
+<li>Совместить по краю — кнопки у «вторая»: <b>⤒</b> по верху, <b>⤓</b> по низу, <b>⇤</b> по левому, <b>⇥</b> по правому краю габарита; отличия пересчитываются. «Авто» — снова подобрать самому.</li>
 <li><b>Shift + перетаскивание</b> — сдвинуть вторую деталь; <b>⟲ ⟳ ⇋</b> — повернуть / отразить её; отличия пересчитаются. <b>Авто</b> — подобрать заново.</li>
 <li><b>Допуск</b> (по умолчанию 0,1 мм; есть 0,001 · 0,005 · 0,01 · 0,02 · 0,05 · 0,1 · 0,2 · 0,5 · 1 мм) — расхождение <b>не больше</b> допуска (включительно) считается совпадением. Мелкие допуски (0,001–0,02) имеют смысл для точных файлов из САПР: дуги в DXF уже приближены с какой-то точностью, и старые файлы на 0,001 могут показать «отличия» там, где их по сути нет.</li>
 <li><b>✕</b> или <kbd>Esc</kbd> — показать два файла как есть, без сравнения. В ⚙ можно выбрать «просто рядом» вместо автоматического сравнения.</li>
@@ -1712,16 +1713,19 @@ function GEOCORE(){
        совмещаем по совпадающему краю, а не «по середине», где не совпадает ничего). Варианты — ещё и с прижатием
        к краям габарита (слева/справа × снизу/сверху), затем уточнение только по совпавшим точкам */
     const rMin=Math.max(Math.min(tol,size*1e-5),tol*0.5,size*1e-7),rT=Math.max(tol*2,size*2e-5);
-    const tsc=M=>(hits(IA,B,M,rT,1500)+hits(IB,A,inv(M),rT,1500))/2;
+    const tsc=M=>(hits(IA,B,M,rT,800)+hits(IB,A,inv(M),rT,800))/2;
     const bbOf=M=>{let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;const p=B.pts;for(let i=0;i<p.length;i+=2){const x=M[0]*p[i]+M[2]*p[i+1]+M[4],y=M[1]*p[i]+M[3]*p[i+1]+M[5];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}return [x0,y0,x1,y1];};
-    const top2=[];for(const m of [false,true]){const g=cand.filter(c=>c.mir===m);top2.push(...g.filter(c=>c.src==='pca'||c.src==='axis').slice(0,3),...g.filter(c=>c.src.startsWith('feat')).slice(0,5));}   // обычные и зеркальные — на уточнение отдельно
-    let best=null,bestM=null;
-    for(const C of top2){const M1=icp(IA,B,C.M,C.src.startsWith('feat')?r0*3:size*0.05,rMin,40);const b=bbOf(M1),a=A.bbox;
-      const vs=[M1];for(const dx of [a[0]-b[0],a[2]-b[2],0])for(const dy of [a[1]-b[1],a[3]-b[3],0])if(dx||dy)vs.push(mul([1,0,0,1,dx,dy],M1));
-      for(const V of vs){const M=V===M1?M1:icp(IA,B,V,Math.max(tol*3,size*1e-5),rMin,15),t=tsc(M),sc=sym(M,Math.max(tol*3,size*0.002),1500),k=t+0.1*sc;
-        const o={M,sc,t,k,mir:C.mir};if(C.mir){if(!bestM||k>bestM.k)bestM=o;}else if(!best||k>best.k)best=o;}}
-    if(mirOk!==false){if(bestM&&(!best||bestM.k>best.k+1e-9))return bestM;return best;}
-    if(best)best.alt=bestM;return best||bestM;
+    const grp=m=>{const g=cand.filter(c=>c.mir===m);return [...g.filter(c=>c.src==='pca'||c.src==='axis').slice(0,3),...g.filter(c=>c.src.startsWith('feat')).slice(0,5)];};
+    // 1) лучшие варианты уточняются ICP; 2) три лучших — ещё и с прижатием к краям габарита и уточнением по совпавшим точкам
+    const run=(m,edges)=>{const R=[];for(const C of grp(m)){const M=icp(IA,B,C.M,C.src.startsWith('feat')?r0*3:size*0.05,rMin,40);R.push({M,sc:sym(M,Math.max(tol*3,size*0.002),600),mir:m});}
+      R.sort((x,y)=>y.sc-x.sc);let best=null;
+      for(const o of R.slice(0,edges?3:1)){const b=bbOf(o.M),a=A.bbox,vs=[o.M];
+        if(edges)for(const dx of [a[0]-b[0],a[2]-b[2],0])for(const dy of [a[1]-b[1],a[3]-b[3],0])if(Math.abs(dx)>rMin||Math.abs(dy)>rMin)vs.push(mul([1,0,0,1,dx,dy],o.M));
+        for(const V of vs){const M=V===o.M?V:icp(IA,B,V,Math.max(tol*3,size*1e-5),rMin,8),t=tsc(M),sc=V===o.M?o.sc:sym(M,Math.max(tol*3,size*0.002),600),k=t+0.1*sc;
+          if(!best||k>best.k)best={M,sc,t,k,mir:m};}}
+      return best;};
+    if(mirOk===false){const best=run(false,true);if(best)best.altF=()=>run(true,false);return best||run(true,true);}   // зеркальный вариант — только если понадобится («зеркальная?»)
+    const b0=run(false,true),b1=run(true,true);return b1&&(!b0||b1.k>b0.k+1e-9)?b1:b0;
   }
   /* отличия: участки A, которых нет на B (после M), и наоборот */
   function diff(A,B,M,tol){
@@ -1784,7 +1788,9 @@ function GEOCORE(){
       if(la>tol*5||lb>tol*5){
         if(la>tol*5&&lb>tol*5){ // насколько разошлись: среднее расстояние от участка B до участка A
           let s=0,n=0;const pa=[];for(const r of d.a.runs)for(let i=0;i<r.x.length;i++)if(r.x[i]>=bb[0]&&r.x[i]<=bb[2]&&r.y[i]>=bb[1]&&r.y[i]<=bb[3])pa.push(r.x[i],r.y[i]);
-          for(const r of d.b.runs)for(let i=0;i<r.x.length;i+=3){if(!(r.x[i]>=bb[0]&&r.x[i]<=bb[2]&&r.y[i]>=bb[1]&&r.y[i]<=bb[3]))continue;let m=Infinity;for(let j=0;j<pa.length;j+=2)m=Math.min(m,Math.hypot(pa[j]-r.x[i],pa[j+1]-r.y[i]));if(isFinite(m)){s+=m;n++;}}
+          // оценка по выборке (не больше ~1500 × 1500 точек) — иначе на больших отличиях секунды
+          let nb=0;for(const r of d.b.runs)nb+=r.x.length;const sa=Math.max(1,Math.ceil(pa.length/2/1500)),sb=Math.max(3,Math.ceil(nb/1500));
+          for(const r of d.b.runs)for(let i=0;i<r.x.length;i+=sb){if(!(r.x[i]>=bb[0]&&r.x[i]<=bb[2]&&r.y[i]>=bb[1]&&r.y[i]<=bb[3]))continue;let m=Infinity;for(let j=0;j<pa.length;j+=2*sa)m=Math.min(m,Math.hypot(pa[j]-r.x[i],pa[j+1]-r.y[i]));if(isFinite(m)){s+=m;n++;}}
           const sh=n?s/n:0;
           const mx=Math.max(la,lb),shift=sh<=Math.max(1,mx*0.05)&&Math.abs(la-lb)<0.3*mx;
           items.push(shift?'контур изменён: сдвиг ≈ '+f1(sh)+' мм на участке '+f1(Math.max(la,lb))+' мм':'контур изменён: слева '+f1(la)+' мм, справа '+f1(lb)+' мм');
@@ -1803,7 +1809,7 @@ function GEOCORE(){
     const T=tol*(1+1e-6)+1e-9;   // допуск включительно: расхождение, равное допуску, — совпадение (запас на погрешность вычислений)
     const d=diff(A,B,M,T);let desc=[];try{desc=describe(A,B,M,d,T);}catch(e){desc=d.clusters.map(bb=>({bb,text:'отличие'}));}
     let mirSame=false;   // зеркальные не совмещаем, но если отражённая совпадает — сказать «зеркальная»
-    if(!d.same&&al&&al.alt&&!al.mir){try{mirSame=diff(A,B,al.alt.M,T).same;}catch(e){}}
+    if(!d.same&&al&&al.altF&&!al.mir){try{const m=al.altF();if(m&&m.t>0.97)mirSame=diff(A,B,m.M,T).same;}catch(e){}}
     return Object.assign({A,B,M,mir:al&&al.mir,mirSame,sizeA:[A.bbox[2]-A.bbox[0],A.bbox[3]-A.bbox[1]],sizeB:[B.bbox[2]-B.bbox[0],B.bbox[3]-B.bbox[1]],desc},d);
   }
   /* =====================================================================
@@ -3013,7 +3019,7 @@ function renderLog(){
     `Проверено ${done} из ${items.length}. Файлы проверяются, когда их миниатюры появляются на экране, или кнопкой «Проверить все файлы».`;
 }
 $('btnLog').onclick=()=>openLog();
-const APP_VERSION='4.11',APP_DATE='18.12.2026';   // подставляются при сборке из шапки (head.part); VERSION в sw.js — та же
+const APP_VERSION='4.11.1',APP_DATE='18.12.2026';   // подставляются при сборке из шапки (head.part); VERSION в sw.js — та же
 $('verSet').textContent='Версия '+APP_VERSION+' от '+APP_DATE;
 $('setLog').onclick=()=>{$('setPanel').hidden=true;openLog();};
 $('noteBox').addEventListener('click',e=>{if(e.target.id==='noteBox')$('noteBox').hidden=true;});
@@ -5535,6 +5541,7 @@ function ovInfo(){
   else{e.className='bad';e.textContent='Отличий: '+n;}
   e.title='Совпадает '+Math.floor(r.a.frac*1000)/10+'% контура слева и '+Math.floor(r.b.frac*1000)/10+'% справа · габарит '+sz(r.sizeA)+' и '+sz(r.sizeB)+(r.mir?' · вторая деталь отражена':'')+(r.mirSame?'\nЗеркальная: если отразить вторую деталь, она совпадёт. Зеркальные считаются разными (для гибки это разные детали) — изменить: ⚙ «Зеркальные детали при сравнении DXF». Сравнить отражённую: «вторая» → ⇋.':'')+' · '+OV.ms+' мс';
   $('ovNum').textContent=n?(OV.cur>=0?(OV.cur+1)+' / '+n:''):'';
+  for(const [id,sd] of [['ovEdT','t'],['ovEdB','b'],['ovEdL','l'],['ovEdR','r']])$(id).classList.toggle('on',OV.edge===sd);
   $('ovPrev').disabled=$('ovNext').disabled=$('ovListBtn').disabled=!n;
   const inP=OV.mode!=='over';$('ovListBtn').textContent='Список отличий'+(n?' ('+n+')':'')+(inP?'':' ▾');$('ovListBtn').classList.toggle('on',inP&&n>0&&SET.ovLists!==false);
 }
@@ -5576,10 +5583,15 @@ function ovApply(D){
   if(!OV||!OV.res)return;OV.M=GEO.mul(D,OV.M);OV.D=OV.D?GEO.mul(D,OV.D):D;for(const p of ovPanes())p.draw();
   clearTimeout(OV.t);OV.t=setTimeout(()=>ovStart(OV.M,true),250);
 }
-function ovNudge(p,dx,dy){ovApply([1,0,0,1,dx,dy]);}
-function ovCenterB(){const r=OV.res,L=r.LB;let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;const D=OV.D||[1,0,0,1,0,0];
+function ovNudge(p,dx,dy){OV.edge=null;ovApply([1,0,0,1,dx,dy]);}
+function ovBBB(){const r=OV.res,L=r.LB;let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;const D=OV.D||[1,0,0,1,0,0];
   for(const o of L)for(let i=0;i<o.length;i+=2){const x=D[0]*o[i]+D[2]*o[i+1]+D[4],y=D[1]*o[i]+D[3]*o[i+1]+D[5];x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}
-  return [(x0+x1)/2,(y0+y1)/2];}
+  return [x0,y0,x1,y1];}
+function ovCenterB(){const b=ovBBB();return [(b[0]+b[2])/2,(b[1]+b[3])/2];}
+/* совместить вторую деталь по краю габарита: верх, низ, лево, право (другое направление не трогается) */
+function ovEdge(side){if(!OV||!OV.res)return;const a=OV.res.bbA,b=ovBBB();
+  const d=side==='t'?[0,a[3]-b[3]]:side==='b'?[0,a[1]-b[1]]:side==='l'?[a[0]-b[0],0]:[a[2]-b[2],0];
+  OV.edge=side;ovApply([1,0,0,1,d[0],d[1]]);}
 function ovRot(deg,mir){if(!OV||!OV.res)return;const [cx,cy]=ovCenterB(),a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a),m=mir?-1:1;
   const R=[c*m,s*m,-s,c,0,0];ovApply(GEO.mul([1,0,0,1,cx,cy],GEO.mul(R,[1,0,0,1,-cx,-cy])));}
 function ovPaint(p,c,d){
@@ -5621,7 +5633,8 @@ $('vOv').onclick=()=>{if(OV)ovMode(OV.mode==='over'?'two':'over');else ovStart()
 $('ovMode').onclick=()=>ovMode(OV&&OV.mode==='over'?'two':'over');
 $('ovEnd').onclick=ovEnd;$('ovPrev').onclick=()=>ovGo(-1);$('ovNext').onclick=()=>ovGo(1);
 $('ovListBtn').onclick=()=>{if(OV&&OV.mode!=='over'){SET.ovLists=SET.ovLists===false;saveSet();ovPaneLists();ovInfo();return;}$('ovList').hidden=!$('ovList').hidden;ovRenderList();};   // две панели — списки в окнах; наложение — общий список
-$('ovAuto').onclick=()=>{if(OV){OV.D=null;ovStart(null,false);}};
+$('ovAuto').onclick=()=>{if(OV){OV.D=null;OV.edge=null;ovStart(null,false);}};
+for(const [id,sd] of [['ovEdT','t'],['ovEdB','b'],['ovEdL','l'],['ovEdR','r']])$(id).onclick=()=>ovEdge(sd);
 $('ovRotL').onclick=()=>ovRot(90);$('ovRotR').onclick=()=>ovRot(-90);$('ovMir').onclick=()=>ovRot(0,true);
 $('ovTol').onchange=e=>{SET.tol=+e.target.value;saveSet();if(OV)ovStart(OV.M,true);};
 /* =====================================================================
