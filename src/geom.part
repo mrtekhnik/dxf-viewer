@@ -38,10 +38,10 @@ function GEOCORE(){
   /* точки вдоль ломаных с шагом step (концы — всегда) */
   function sample(L,step){
     const P=[];
-    for(let k=0;k<L.length;k++){const o=L[k],xs=[],ys=[];
+    for(let k=0;k<L.length;k++){const o=L[k],xs=[],ys=[],ws=[];   // ws — какую длину контура «представляет» точка
       for(let i=0;i+3<o.length;i+=2){const x1=o[i],y1=o[i+1],x2=o[i+2],y2=o[i+3],d=Math.hypot(x2-x1,y2-y1),n=Math.max(1,Math.ceil(d/step));
-        for(let j=i?1:0;j<=n;j++){xs.push(x1+(x2-x1)*j/n);ys.push(y1+(y2-y1)*j/n);}}
-      if(xs.length)P.push({k,x:xs,y:ys});}
+        for(let j=i?1:0;j<=n;j++){xs.push(x1+(x2-x1)*j/n);ys.push(y1+(y2-y1)*j/n);ws.push(j?d/n:0);}}
+      if(xs.length)P.push({k,x:xs,y:ys,w:ws});}
     return P;
   }
   const xfL=(L,M)=>L.map(o=>{const r=new Array(o.length);for(let i=0;i<o.length;i+=2){const x=o[i],y=o[i+1];r[i]=M[0]*x+M[2]*y+M[4];r[i+1]=M[1]*x+M[3]*y+M[5];}return r;});
@@ -78,6 +78,14 @@ function GEOCORE(){
           for(let i=0;i<segs;i++){const b=a[i*3+2];if(!b)continue;const j=(i+1)%n,A=bulgeArc(a[i*3],a[i*3+1],a[j*3],a[j*3+1],b);if(A)add(A.cx,A.cy,A.r);}}}}
     return F;
   }
+  /* наружный контур: ломаные, сцепленные концами, — та группа, у которой габарит больше всех */
+  function outerSet(L,size){
+    const eps=Math.max(size*1e-6,1e-4),par=L.map((_,i)=>i),f=i=>{while(par[i]!==i)i=par[i]=par[par[i]];return i;},key=(x,y)=>Math.round(x/eps/4)+'|'+Math.round(y/eps/4),E=new Map();
+    L.forEach((o,i)=>{if(o.length<4)return;for(const [x,y] of [[o[0],o[1]],[o[o.length-2],o[o.length-1]]]){const k=key(x,y),j=E.get(k);if(j===undefined)E.set(k,i);else par[f(i)]=f(j);}});
+    const bb=new Map();L.forEach((o,i)=>{const r=f(i);let b=bb.get(r);if(!b)bb.set(r,b=[Infinity,Infinity,-Infinity,-Infinity]);for(let k=0;k<o.length;k+=2){b[0]=Math.min(b[0],o[k]);b[1]=Math.min(b[1],o[k+1]);b[2]=Math.max(b[2],o[k]);b[3]=Math.max(b[3],o[k+1]);}});
+    let br=-1,ba=-1;for(const [r,b] of bb){const a=(b[2]-b[0])*(b[3]-b[1]);if(a>ba){ba=a;br=r;}}
+    const S=new Set();L.forEach((_,i)=>{if(f(i)===br)S.add(i);});return S;
+  }
   function prep(doc,tol){
     const L=flatten(doc,Math.max(tol/10,1e-4));
     let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity,len=0;
@@ -89,9 +97,9 @@ function GEOCORE(){
     mx/=n||1;my/=n||1;let sxx=0,syy=0,sxy=0;
     for(const p of P)for(let i=0;i<p.x.length;i++){const dx=p.x[i]-mx,dy=p.y[i]-my;sxx+=dx*dx;syy+=dy*dy;sxy+=dx*dy;}
     const ang=0.5*Math.atan2(2*sxy,sxx-syy);
-    const pts=[];for(const p of P)for(let i=0;i<p.x.length;i++)pts.push(p.x[i],p.y[i]);
+    const pts=[],outer=outerSet(L,size),ow=[];for(const p of P)for(let i=0;i<p.x.length;i++){pts.push(p.x[i],p.y[i]);ow.push(p.w[i]*(outer.has(p.k)?4:1));}   // вес точки: длина × 4 у наружного контура
     const C=[];for(const G of doc.groups||[]){if(G.off||G.dim)continue;for(const p of G.prims)if(p[0]==='C')C.push([p[1],p[2],p[3]]);}
-    return {L,bbox:[x0,y0,x1,y1],size,len,cx:mx,cy:my,ang,pts,n:L.length,F:feats(doc),C};
+    return {L,bbox:[x0,y0,x1,y1],size,len,cx:mx,cy:my,ang,pts,ow,n:L.length,F:feats(doc),C};
   }
   /* сколько точек B (после M) лежат на A ближе r — оценка совмещения */
   function score(IA,B,M,r,maxN){
@@ -122,7 +130,14 @@ function GEOCORE(){
      Варианты: 1) центр к центру, главные оси детали; 2) по опорным точкам (центры отверстий и дуг одинакового радиуса):
      пара точек A ↔ пара точек B с тем же расстоянием даёт поворот и сдвиг — так совмещаются и заметно изменённые детали.
      Лучшие варианты уточняются ICP, итог — доля совпавших контуров в обе стороны. */
-  function align(A,B,tol){
+  /* доля точек, лежащих точно (ближе r) — «сколько контура совпало»; в обе стороны */
+  function hits(IA,B,M,r,maxN){   // наружный контур весит больше (WO): совмещаем по контуру, а не по середине
+    const p=B.pts,N=p.length/2,stp=Math.max(1,Math.floor(N/maxN));let s=0,c=0;
+    for(let i=0;i<N;i+=stp){const x=p[i*2],y=p[i*2+1],w=B.ow?B.ow[i]:1;if(!w)continue;if(nearest(IA,M[0]*x+M[2]*y+M[4],M[1]*x+M[3]*y+M[5],r,true))s+=w;c+=w;}
+    return c?s/c:0;
+  }
+  /* mirOk — зеркальное совмещение допустимо (иначе зеркальные детали — разные; лучший зеркальный вариант возвращается отдельно) */
+  function align(A,B,tol,mirOk){
     const size=Math.max(A.size,B.size),IA=index(A.L,Math.max(size/150,tol*2)),IB=index(B.L,Math.max(size/150,tol*2));
     const cand=[],seen=new Set();
     const push=(a,mir,qx,qy,px,py,src)=>{a=((a%TAU)+TAU)%TAU;const M=mk(a,mir,qx,qy,px,py);
@@ -153,11 +168,20 @@ function GEOCORE(){
     for(const C of cand)C.sc=sym(C.M,C.src==='pca'||C.src==='axis'?size*0.02:r0*2,C.src==='pca'||C.src==='axis'?300:150);
     cand.sort((x,y)=>y.sc-x.sc);
     // лучшие из обеих групп — на уточнение
-    const top=[...cand.filter(c=>c.src==='pca'||c.src==='axis').slice(0,3),...cand.filter(c=>c.src.startsWith('feat')).slice(0,6)];
-    let best=null;
-    for(const C of top){const M=icp(IA,B,C.M,C.src.startsWith('feat')?r0*3:size*0.05,Math.max(Math.min(tol,size*1e-5),tol*0.5,size*1e-7),40);const sc=sym(M,Math.max(tol*3,size*0.002),1500);
-      if(!best||sc>best.sc)best={M,sc,mir:C.mir};}
-    return best;
+    /* выбор: важнее, сколько контура совпало ТОЧНО (как у детали с той же верхней частью, но другой ширины —
+       совмещаем по совпадающему краю, а не «по середине», где не совпадает ничего). Варианты — ещё и с прижатием
+       к краям габарита (слева/справа × снизу/сверху), затем уточнение только по совпавшим точкам */
+    const rMin=Math.max(Math.min(tol,size*1e-5),tol*0.5,size*1e-7),rT=Math.max(tol*2,size*2e-5);
+    const tsc=M=>(hits(IA,B,M,rT,1500)+hits(IB,A,inv(M),rT,1500))/2;
+    const bbOf=M=>{let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;const p=B.pts;for(let i=0;i<p.length;i+=2){const x=M[0]*p[i]+M[2]*p[i+1]+M[4],y=M[1]*p[i]+M[3]*p[i+1]+M[5];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}return [x0,y0,x1,y1];};
+    const top2=[];for(const m of [false,true]){const g=cand.filter(c=>c.mir===m);top2.push(...g.filter(c=>c.src==='pca'||c.src==='axis').slice(0,3),...g.filter(c=>c.src.startsWith('feat')).slice(0,5));}   // обычные и зеркальные — на уточнение отдельно
+    let best=null,bestM=null;
+    for(const C of top2){const M1=icp(IA,B,C.M,C.src.startsWith('feat')?r0*3:size*0.05,rMin,40);const b=bbOf(M1),a=A.bbox;
+      const vs=[M1];for(const dx of [a[0]-b[0],a[2]-b[2],0])for(const dy of [a[1]-b[1],a[3]-b[3],0])if(dx||dy)vs.push(mul([1,0,0,1,dx,dy],M1));
+      for(const V of vs){const M=V===M1?M1:icp(IA,B,V,Math.max(tol*3,size*1e-5),rMin,15),t=tsc(M),sc=sym(M,Math.max(tol*3,size*0.002),1500),k=t+0.1*sc;
+        const o={M,sc,t,k,mir:C.mir};if(C.mir){if(!bestM||k>bestM.k)bestM=o;}else if(!best||k>best.k)best=o;}}
+    if(mirOk!==false){if(bestM&&(!best||bestM.k>best.k+1e-9))return bestM;return best;}
+    if(best)best.alt=bestM;return best||bestM;
   }
   /* отличия: участки A, которых нет на B (после M), и наоборот */
   function diff(A,B,M,tol){
@@ -232,13 +256,15 @@ function GEOCORE(){
       return {bb,text:items.join('; '),a:A_.join('; '),b:B_.join('; ')};
     });
   }
-  function compare(docA,docB,tol,M0){ // M0 — положение B задано вручную (без автоподбора)
+  function compare(docA,docB,tol,M0,mirOk){ // M0 — положение B задано вручную (без автоподбора); mirOk — зеркальные считать одинаковыми
     const A=prep(docA,tol),B=prep(docB,tol);
     if(!A.n||!B.n)return {A,B,M:[1,0,0,1,0,0],fail:'Нет геометрии для сравнения'};
-    const al=M0?{M:M0,mir:M0[0]*M0[3]-M0[1]*M0[2]<0}:align(A,B,tol);const M=al?al.M:[1,0,0,1,0,0];
+    const al=M0?{M:M0,mir:M0[0]*M0[3]-M0[1]*M0[2]<0}:align(A,B,tol,mirOk);const M=al?al.M:[1,0,0,1,0,0];
     const T=tol*(1+1e-6)+1e-9;   // допуск включительно: расхождение, равное допуску, — совпадение (запас на погрешность вычислений)
     const d=diff(A,B,M,T);let desc=[];try{desc=describe(A,B,M,d,T);}catch(e){desc=d.clusters.map(bb=>({bb,text:'отличие'}));}
-    return Object.assign({A,B,M,mir:al&&al.mir,sizeA:[A.bbox[2]-A.bbox[0],A.bbox[3]-A.bbox[1]],sizeB:[B.bbox[2]-B.bbox[0],B.bbox[3]-B.bbox[1]],desc},d);
+    let mirSame=false;   // зеркальные не совмещаем, но если отражённая совпадает — сказать «зеркальная»
+    if(!d.same&&al&&al.alt&&!al.mir){try{mirSame=diff(A,B,al.alt.M,T).same;}catch(e){}}
+    return Object.assign({A,B,M,mir:al&&al.mir,mirSame,sizeA:[A.bbox[2]-A.bbox[0],A.bbox[3]-A.bbox[1]],sizeB:[B.bbox[2]-B.bbox[0],B.bbox[3]-B.bbox[1]],desc},d);
   }
   /* =====================================================================
      АНАЛИЗ ДЕТАЛИ для таблицы и проверки перед резкой: контуры, площадь, длина реза, врезки, замечания.
@@ -358,8 +384,8 @@ const geoCompare=(()=>{
   let w=null,seq=0;const wait=new Map();
   function start(){
     try{
-      const src='const GEO=('+GEOCORE.toString()+')();onmessage=e=>{const {id,a,b,tol,M,ana}=e.data;let r,err=null;if(ana){try{r=GEO.analyze(a,ana);}catch(x){err=String(x&&x.message||x);}postMessage({id,r,err});return;}try{r=GEO.compare(a,b,tol,M);'+
-        'r={M:r.M,mir:r.mir,same:r.same,fail:r.fail,clusters:r.clusters||[],a:r.a?{runs:r.a.runs,bad:r.a.bad,frac:r.a.frac}:null,b:r.b?{runs:r.b.runs,bad:r.b.bad,frac:r.b.frac}:null,'+
+      const src='const GEO=('+GEOCORE.toString()+')();onmessage=e=>{const {id,a,b,tol,M,ana,mo}=e.data;let r,err=null;if(ana){try{r=GEO.analyze(a,ana);}catch(x){err=String(x&&x.message||x);}postMessage({id,r,err});return;}try{r=GEO.compare(a,b,tol,M,mo);'+
+        'r={M:r.M,mir:r.mir,mirSame:r.mirSame,same:r.same,fail:r.fail,clusters:r.clusters||[],a:r.a?{runs:r.a.runs,bad:r.a.bad,frac:r.a.frac}:null,b:r.b?{runs:r.b.runs,bad:r.b.bad,frac:r.b.frac}:null,'+
         'LA:r.A.L,LB:r.LB||[],sizeA:r.sizeA,sizeB:r.sizeB,bbA:r.A.bbox,desc:r.desc||[]};}catch(x){err=String(x&&x.message||x);}postMessage({id,r,err});};';
       w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
       w.onmessage=e=>{const p=wait.get(e.data.id);if(!p)return;wait.delete(e.data.id);e.data.err?p.rej(new Error(e.data.err)):p.res(e.data.r);};
@@ -367,10 +393,11 @@ const geoCompare=(()=>{
     }catch(e){w=null;}
   }
   const slim=d=>({groups:(d.groups||[]).map(G=>({off:!!G.off,dim:!!G.dim,prims:G.prims,texts:G.texts?G.texts.map(()=>0):undefined}))});
-  const fn=(docA,docB,tol,M)=>{
+  const fn=(docA,docB,tol,M,mo)=>{   // mo — зеркальные считать одинаковыми (⚙)
+    if(mo===undefined)mo=!!SET.cmpMir;
     if(!w)start();
-    if(!w){const r=GEO.compare(docA,docB,tol,M);return Promise.resolve(Object.assign(r,{LA:r.A.L,bbA:r.A.bbox}));}
-    const id=++seq;return new Promise((res,rej)=>{wait.set(id,{res,rej});w.postMessage({id,a:slim(docA),b:slim(docB),tol,M:M||null});});
+    if(!w){const r=GEO.compare(docA,docB,tol,M,mo);return Promise.resolve(Object.assign(r,{LA:r.A.L,bbA:r.A.bbox}));}
+    const id=++seq;return new Promise((res,rej)=>{wait.set(id,{res,rej});w.postMessage({id,a:slim(docA),b:slim(docB),tol,M:M||null,mo});});
   };
   fn.analyze=(doc,R)=>{ // анализ детали (площадь, рез, проверка) — тоже в потоке
     if(!w)start();

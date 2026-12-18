@@ -1982,6 +1982,7 @@ $('sLoupe').value=['s','m','l'].includes(SET.loupe)?SET.loupe:'m';$('sLoupe').on
 $('sPngClip').value=SET.pngClip?'1':'0';$('sPngClip').onchange=e=>{SET.pngClip=e.target.value==='1';saveSet();};
 $('sDims').onchange=e=>{SET.dims=e.target.value==='1';saveSet();panes.forEach(p=>p.draw());};
 $('sCmpGeo').onchange=e=>{SET.cmpGeo=e.target.value==='1';saveSet();};
+$('sCmpMir').value=SET.cmpMir?'1':'0';$('sCmpMir').onchange=e=>{SET.cmpMir=e.target.value==='1';saveSet();if(OV&&OV.res)ovStart(null,true);};
 $('sBlink').onchange=e=>{SET.blink=e.target.value==='1';saveSet();};
 $('sLineK').onchange=e=>{SET.lineK=+e.target.value;SET.lw=false;saveSet();panes.forEach(p=>p.draw());updateBar();};
 /* линии DXF: тонкие / средние / жирные / по файлу (толщины из файла — только если они там есть) */
@@ -3138,7 +3139,8 @@ async function cmpDeep(C){
         const [da,db]=await Promise.all([getDoc(a),getDoc(c.b)]);if(CMP!==C)return;
         const r=await geoCompare(da,db,SET.tol);if(CMP!==C)return;
         c.geo=r.same?0:(r.clusters||[]).length;
-        if(r.same){c.st='geo';c.why=[nm,'файл пересохранён, геометрия та же (допуск '+SET.tol+' мм)'].filter(Boolean).join('; ');}
+        if(r.same){c.st='geo';c.why=[nm,(r.mir?'зеркальная, ':'')+'файл пересохранён, геометрия та же (допуск '+SET.tol+' мм)'].filter(Boolean).join('; ');}
+        else if(r.mirSame){c.st='diff';c.mir=true;c.why=[nm,'зеркальная деталь (отражённая совпадает)'].filter(Boolean).join('; ');}
         else{c.st='diff';c.why=[nm,'геометрия отличается'+(r.fail?': '+r.fail:' (мест: '+r.clusters.length+')')].filter(Boolean).join('; ');}
       }else{c.st='diff';c.why=[nm,'содержимое отличается'].filter(Boolean).join('; ');}
     }catch(e){c.why=(c.why?c.why+'; ':'')+'не проверено: '+e.message;}
@@ -3161,7 +3163,7 @@ function cmpShort(a,c){
   if(!c||!c.b||(c.pend&&CMP&&CMP.deep))return '';
   const b=c.b,out=[];
   for(const x of c.ch||[])out.push(x.k==='name'?'имя: '+nameDiffTxt(a.name,b.name):(PART_N[x.k]||'имя')+': здесь '+x.to+', там '+x.from);
-  if(c.st==='diff')out.push(a.type==='dxf'&&b.type==='dxf'?(c.geo?'геометрия: мест '+c.geo:'геометрия другая'):'содержимое другое');
+  if(c.st==='diff')out.push(a.type==='dxf'&&b.type==='dxf'?(c.mir?'зеркальная деталь':c.geo?'геометрия: мест '+c.geo:'геометрия другая'):'содержимое другое');
   if(c.st==='geo')out.push('геометрия та же');
   if(c.st==='diff'||c.st==='geo'){
     if(fmtSize(a.file.size)!==fmtSize(b.file.size))out.push('размер '+fmtSize(a.file.size)+' / '+fmtSize(b.file.size));
@@ -3290,9 +3292,10 @@ async function ovStart(M,keepView){
 function ovInfo(){
   const r=OV&&OV.res;if(!r)return;const e=$('ovRes'),n=r.clusters.length;
   const sz=v=>fmt(v[0])+'×'+fmt(v[1]);
-  if(r.same){e.className='ok';e.textContent='✓ Совпадает (допуск '+SET.tol+' мм)';}
+  if(r.same){e.className='ok';e.textContent=(r.mir?'✓ Совпадает зеркально':'✓ Совпадает')+' (допуск '+SET.tol+' мм)';}
+  else if(r.mirSame){e.className='bad';e.textContent='⇋ Зеркальная деталь — отражённая совпадает';}   // для гибки это разные детали (⚙ — можно считать одинаковыми)
   else{e.className='bad';e.textContent='Отличий: '+n;}
-  e.title='Совпадает '+Math.floor(r.a.frac*1000)/10+'% контура слева и '+Math.floor(r.b.frac*1000)/10+'% справа · габарит '+sz(r.sizeA)+' и '+sz(r.sizeB)+(r.mir?' · вторая деталь отражена':'')+' · '+OV.ms+' мс';
+  e.title='Совпадает '+Math.floor(r.a.frac*1000)/10+'% контура слева и '+Math.floor(r.b.frac*1000)/10+'% справа · габарит '+sz(r.sizeA)+' и '+sz(r.sizeB)+(r.mir?' · вторая деталь отражена':'')+(r.mirSame?'\nЗеркальная: если отразить вторую деталь, она совпадёт. Зеркальные считаются разными (для гибки это разные детали) — изменить: ⚙ «Зеркальные детали при сравнении DXF». Сравнить отражённую: «вторая» → ⇋.':'')+' · '+OV.ms+' мс';
   $('ovNum').textContent=n?(OV.cur>=0?(OV.cur+1)+' / '+n:''):'';
   $('ovPrev').disabled=$('ovNext').disabled=$('ovListBtn').disabled=!n;
   const inP=OV.mode!=='over';$('ovListBtn').textContent='Список отличий'+(n?' ('+n+')':'')+(inP?'':' ▾');$('ovListBtn').classList.toggle('on',inP&&n>0&&SET.ovLists!==false);
