@@ -128,6 +128,11 @@ async def main():
       ty=await pg.evaluate("[$('typeSel').value,SET.typeSel,WORK.cur.path]"); print('фильтр типа',ty)
       if ty[:2]!=['dxf','dxf'] or ty[2]!=['Заказ1']: errs.append('фильтр типа: '+str(ty))
       await pg.select_option('#typeSel',''); await pg.wait_for_timeout(300)
+      # «Закрыть», затем щелчок по подпапке бывшего открытого заказа — читается заново, а не пустой экран
+      await pg.evaluate("closeAll();0"); await pg.wait_for_timeout(500)
+      await pg.locator('#workBody .wr',has_text='PDF').first.click(); await pg.wait_for_timeout(2500)
+      z=await pg.evaluate("[items.length,WORK.cur&&WORK.cur.path,$('empty').hidden]"); print('после закрыть',z)
+      if not z[0] or z[1]!=['Заказ1','PDF'] or not z[2]: errs.append('после «Закрыть»: '+str(z))
       await b.close()
   finally: srv.terminate()
   print('errors',errs)

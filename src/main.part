@@ -505,7 +505,7 @@ function applyFilter(){
   scheduleStatus();updateBar();
 }
 const EMPTY_HTML=$('empty').innerHTML;
-function closeAll(){LS.set('lastRoot',null);if(VW.full)setFull(false);closePairPanel();$('filter').value='';setTypeSel('');clearTimeout(histT);setFiles([],{});}
+function closeAll(){LS.set('lastRoot',null);if(typeof WORK!=='undefined')WORK.cur=null;if(VW.full)setFull(false);closePairPanel();$('filter').value='';setTypeSel('');clearTimeout(histT);setFiles([],{});}
 $('btnClose').onclick=()=>{   // закрыть всё — только после подтверждения
   const r=items[0]&&items[0].rootName,what=r?'папку «'+r+'»':'открытые файлы ('+items.length+')';
   if(!confirm('Закрыть '+what+'?\n\nСписок файлов очистится. Открыть снова — 🕘 История или ★ Ярлыки.'))return;
@@ -3809,7 +3809,7 @@ const workRootOf=n=>n.root?n:n.wroot;
 const workKey=n=>workRootOf(n).id+':'+n.path.join('/');
 function workTarget(){const c=WORK.cur;if(!c)return null;return c.path.concat(curDir?curDir.split('/').slice(1):[]);}   // где вы сейчас: открытая папка + подпапка, в которую перешли
 function workIsHere(n){if(WBR)return n===WBR.n;const t=workTarget();return !!t&&WORK.cur.id===workRootOf(n).id&&t.join('/')===n.path.join('/');}
-function workIsOpened(n){return WORK.cur&&WORK.cur.id===workRootOf(n).id&&WORK.cur.path.join('/')===n.path.join('/');}
+function workIsOpened(n){return !!REFR.h&&items.length>0&&WORK.cur&&WORK.cur.id===workRootOf(n).id&&WORK.cur.path.join('/')===n.path.join('/');}
 function workCount(n){   // сколько DXF/PDF в папке открытого заказа (как в дереве «Папки»)
   const c=WORK.cur;if(!c||c.id!==workRootOf(n).id||!REFR.h||typeof NODES==='undefined')return '';
   if(n.path.length<c.path.length||!c.path.every((x,i)=>n.path[i]===x))return '';
@@ -3826,7 +3826,7 @@ async function workSync(){   // дерево идёт за просмотром:
     const k=(n.kids||[]).find(x=>x.name===t[i]);if(!k)break;if(i<t.length-1&&!k.open){k.open=true;ch=true;}n=k;}
   if(ch)workRender();
   const r=$('workBody').querySelector('.wr.here');if(r)r.scrollIntoView({block:'nearest'});}
-function workInside(n){const c=WORK.cur;if(!c||c.id!==workRootOf(n).id||n.path.length<=c.path.length)return false;return c.path.every((x,i)=>n.path[i]===x);}
+function workInside(n){const c=WORK.cur;if(!c||!REFR.h||!items.length||c.id!==workRootOf(n).id||n.path.length<=c.path.length)return false;return c.path.every((x,i)=>n.path[i]===x);}
 async function workOpen(n){
   if(n.root&&!n.path.length){n.open=!n.open;if(n.open)workExpand(n);else workRender();return;}   // корень — только раскрыть
   if(workIsOpened(n)){setDir('');workKb();return;}
