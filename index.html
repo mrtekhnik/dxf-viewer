@@ -357,7 +357,7 @@ body.mui #status.flash{pointer-events:none;position:fixed;left:50%;transform:tra
 </head>
 <body>
 <header>
-  <div class="brand">DXF <small>+PDF · v4.11.1</small></div>
+  <div class="brand">DXF <small>+PDF · v4.11.2</small></div>
   <!-- открыть -->
   <span class="grp">
     <span class="mwrap"><button id="btnOpen" title="Открыть папку или файлы">📂 <span class="lbl a">Открыть</span> ▾</button>
@@ -2519,7 +2519,7 @@ function setFiles(arr,src={}){WBR=null;
   curDir='';treeOpen.clear();treeInit=true;
   const rs=src.rid&&RST[src.rid];   // папка открывалась раньше — вернуть раскрытые узлы, выбранную папку и фильтр типа
   if(rs){for(const p of rs.open||[])treeOpen.add(p);treeInit=!treeOpen.size;
-    if(rs.dir&&!src.top&&items.some(x=>x.path.startsWith(rs.dir+'/')))curDir=rs.dir;$('typeSel').value=rs.type||'';}
+    if(rs.dir&&!src.top&&items.some(x=>x.path.startsWith(rs.dir+'/')))curDir=rs.dir;}   // фильтр типа (Все / DXF / PDF) — общий, у папки свой не запоминается: иначе при переходе в другой заказ он «сам» менялся
   applyCaps();updXfBadges();updCmp();renderTree();applyFilter();placeViewer();
 }
 /* ---------- Обновить список: папка перечитывается, новые файлы добавляются, удалённые убираются, изменённые перечитываются.
@@ -2749,7 +2749,7 @@ function applyFilter(){
   scheduleStatus();updateBar();
 }
 const EMPTY_HTML=$('empty').innerHTML;
-function closeAll(){LS.set('lastRoot',null);if(VW.full)setFull(false);closePairPanel();$('filter').value='';$('typeSel').value='';clearTimeout(histT);setFiles([],{});}
+function closeAll(){LS.set('lastRoot',null);if(VW.full)setFull(false);closePairPanel();$('filter').value='';setTypeSel('');clearTimeout(histT);setFiles([],{});}
 $('btnClose').onclick=()=>{   // закрыть всё — только после подтверждения
   const r=items[0]&&items[0].rootName,what=r?'папку «'+r+'»':'открытые файлы ('+items.length+')';
   if(!confirm('Закрыть '+what+'?\n\nСписок файлов очистится. Открыть снова — 🕘 История или ★ Ярлыки.'))return;
@@ -3019,7 +3019,7 @@ function renderLog(){
     `Проверено ${done} из ${items.length}. Файлы проверяются, когда их миниатюры появляются на экране, или кнопкой «Проверить все файлы».`;
 }
 $('btnLog').onclick=()=>openLog();
-const APP_VERSION='4.11.1',APP_DATE='18.12.2026';   // подставляются при сборке из шапки (head.part); VERSION в sw.js — та же
+const APP_VERSION='4.11.2',APP_DATE='18.12.2026';   // подставляются при сборке из шапки (head.part); VERSION в sw.js — та же
 $('verSet').textContent='Версия '+APP_VERSION+' от '+APP_DATE;
 $('setLog').onclick=()=>{$('setPanel').hidden=true;openLog();};
 $('noteBox').addEventListener('click',e=>{if(e.target.id==='noteBox')$('noteBox').hidden=true;});
@@ -3169,7 +3169,9 @@ $('inFolder').onchange=e=>{const fs=[...e.target.files];const root=fs.length&&fs
 $('inFiles').onchange=e=>{setFiles([...e.target.files].map(f=>({file:f,path:f.name})),{rootName:''});e.target.value='';
   if(items.length===1){showItem(0);if(!docked())setFull(true);}};
 $('filter').addEventListener('input',applyFilter);
-$('typeSel').addEventListener('change',()=>{applyFilter();saveRootState();});
+$('typeSel').value=['dxf','pdf'].includes(SET.typeSel)?SET.typeSel:'';
+function setTypeSel(v){$('typeSel').value=v;if(SET.typeSel!==v){SET.typeSel=v;saveSet();}}
+$('typeSel').addEventListener('change',()=>{SET.typeSel=$('typeSel').value;saveSet();applyFilter();saveRootState();});
 const ts=$('tileSize');
 try{const v=localStorage.getItem('dxfv.tile');if(v)ts.value=v;else if(innerWidth<600)ts.value=140;}catch(e){if(innerWidth<600)ts.value=140;}
 const setTile=()=>{const v=+ts.value,st=document.documentElement.style;st.setProperty('--tile',v+'px');
@@ -3690,7 +3692,7 @@ function cyclePair(d){ // Tab: чертёж → исполнение 1 → ис�
 function jumpTo(t){
   if(VW.set.length>1&&VW.set.includes(t)){setActive(panes[VW.set.indexOf(t)]);closePairPanel();return;}
   let i=view.indexOf(t);
-  if(i<0){$('filter').value='';$('typeSel').value='';curDir='';renderTree();applyFilter();i=view.indexOf(t);}
+  if(i<0){$('filter').value='';setTypeSel('');curDir='';renderTree();applyFilter();i=view.indexOf(t);}
   closePairPanel();showItem(i);
 }
 function updateBar(){if(MUI)setTimeout(muiSync,0);
@@ -4162,7 +4164,7 @@ async function histOpen(e){
       if(!items.length||items[0].rid!==e.root)await openDirHandle(r.h);
       if(e.kind==='folder'&&e.dir&&e.dir!==e.rootName){ // вложенная папка — показать только её содержимое
         if(!items.some(x=>x.path.startsWith(e.dir+'/'))){flash('Папка «'+e.name+'» не найдена — возможно, переименована');return;}
-        $('typeSel').value='';$('filter').value='';setDir(e.dir);if(!SET.tree){SET.tree=true;saveSet();renderTree();}
+        setTypeSel('');$('filter').value='';setDir(e.dir);if(!SET.tree){SET.tree=true;saveSet();renderTree();}
         return;}
       if(e.kind==='file'){const it=items.find(x=>x.path===e.path);
         if(!it){flash('Файл «'+e.name+'» не найден в папке — возможно, удалён или переименован');return;}
@@ -5176,7 +5178,7 @@ async function pinOpen(p){
       if(p.kind==='folder'){
         if(p.dir&&p.dir!==p.rootName&&p.dir!==(TREE_ROOT&&TREE_ROOT.path)){
           if(!items.some(x=>x.path.startsWith(p.dir+'/'))){flash('Папка «'+p.label+'» не найдена — возможно, переименована');return;}
-          $('typeSel').value='';$('filter').value='';setDir(p.dir);if(!SET.tree){SET.tree=true;saveSet();renderTree();}
+          setTypeSel('');$('filter').value='';setDir(p.dir);if(!SET.tree){SET.tree=true;saveSet();renderTree();}
         }else{$('filter').value='';}   // всё изделие: остаётся то, на чём остановились в прошлый раз
       }else{const it=items.find(x=>x.path===p.path);if(!it){flash('Файл «'+p.label+'» не найден — возможно, удалён или переименован');return;}
         jumpTo(it);if(!docked())setFull(true);}
