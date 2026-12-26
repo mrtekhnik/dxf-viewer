@@ -124,6 +124,7 @@ body.kbtree .tr.sel{outline:2px solid var(--acc);outline-offset:-2px}
 .wr .tn{display:flex;gap:4px;align-items:center}.wr.root .tn{font-weight:600}.wr.here{background:var(--on)}.wr.opened .tn{font-weight:600}.wr.opened .tn::after{content:'открыта';margin-left:6px;font-size:10px;color:var(--mut);font-weight:400}
 .wr .wx{visibility:hidden;padding:0 5px;font-size:11px;color:var(--mut);background:none;border:none}.wr:hover .wx{visibility:visible}.wr .wx:hover{color:var(--fg)}
 .wr .wperm{font-size:11px;padding:1px 6px;margin-left:4px}.wr .wmsg{color:var(--mut);font-size:11px;padding-left:4px;white-space:normal}.wr.wait .tn{color:var(--mut)}
+.verblk{display:flex;flex-direction:column;line-height:1.3;color:var(--mut);padding:0 2px 8px}.verblk .copyr{font-size:11px;margin-top:3px}
 .work-hint{padding:4px 10px 8px;color:var(--mut);font-size:11px;line-height:1.35}
 .wbr-h{position:sticky;top:-8px;z-index:3;background:var(--bg);grid-column:1/-1;display:flex;align-items:baseline;gap:8px;padding:14px 8px 8px;margin-top:-8px;border-bottom:1px solid var(--line2);margin-bottom:6px;font-size:15px;font-weight:600}.wbr-h small{font-size:12px;font-weight:400;color:var(--mut)}
 .wproj{scroll-margin-top:48px}.ftile.empty{opacity:.55}.wproj .wpi{width:64px;height:54px}#grid.list .wproj{padding:7px 8px 7px 4px}#grid.list .wproj .wpi{width:40px;height:34px}#grid.list .wproj .nm{font-size:15px}
@@ -354,7 +355,7 @@ body.mui #status.flash{pointer-events:none;position:fixed;left:50%;transform:tra
 </head>
 <body>
 <header>
-  <div class="brand">DXF <small>+PDF · v4.11.3</small></div>
+  <div class="brand">DXF <small>+PDF · v4.11.4</small></div>
   <!-- открыть -->
   <span class="grp">
     <span class="mwrap"><button id="btnOpen" title="Открыть папку или файлы">📂 <span class="lbl a">Открыть</span> ▾</button>
@@ -538,7 +539,8 @@ body.mui #status.flash{pointer-events:none;position:fixed;left:50%;transform:tra
 </div>
 
 <div id="setPanel" class="pop" hidden>
-  <div class="pp-h"><b>Настройки</b>&nbsp;<small id="verSet" style="color:var(--mut)"></small><button id="setUpd" title="Проверить, есть ли новая версия">Проверить обновления</button><span class="sp"></span><button id="setLog" title="Замечания при чтении файлов, проверить все, очистить кэш миниатюр">Журнал…</button><button id="setClose">✕</button></div>
+  <div class="pp-h"><b>Настройки</b><button id="setUpd" title="Проверить, есть ли новая версия">Проверить обновления</button><span class="sp"></span><button id="setLog" title="Замечания при чтении файлов, проверить все, очистить кэш миниатюр">Журнал…</button><button id="setClose">✕</button></div>
+  <div class="verblk"><small id="verSet"></small><small class="copyr">© 2026 Сергей Добычин. Все права защищены.</small></div>
   <div class="set-row"><span>Тема</span><select id="sTheme"><option value="dark">Тёмная</option><option value="light">Светлая</option><option value="auto">Как в системе</option><option value="acad">Как в AutoCAD (тёмная)</option></select></div>
   <div class="set-sec">Фон</div>
   <div class="set-row"><span>DXF</span><span><select id="sBgDxf"></select> <input type="color" id="cBgDxf" hidden></span></div>

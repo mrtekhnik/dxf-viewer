@@ -776,7 +776,7 @@ function renderLog(){
 }
 $('btnLog').onclick=()=>openLog();
 const APP_VERSION='@@APPVER@@',APP_DATE='@@APPDATE@@';   // подставляются при сборке из шапки (head.part); VERSION в sw.js — та же
-$('verSet').textContent='Версия '+APP_VERSION+' от '+APP_DATE;
+$('verSet').textContent='Версия '+APP_VERSION+' от '+APP_DATE;{const h=$('helpVer');if(h)h.textContent='Версия '+APP_VERSION+' от '+APP_DATE;}
 $('setLog').onclick=()=>{$('setPanel').hidden=true;openLog();};
 $('noteBox').addEventListener('click',e=>{if(e.target.id==='noteBox')$('noteBox').hidden=true;});
 /* меню «Открыть» */
@@ -1487,7 +1487,6 @@ function updateBar(){if(MUI)setTimeout(muiSync,0);
 }
 
 /* ---------- Сетка / Проводник / весь экран ---------- */
-let ignorePop=false;
 function placeViewer(){
   const d=!FOLLOW&&docked(),v=$('viewer');
   document.body.classList.toggle('explorer',d);document.body.classList.toggle('gridprev',d&&SET.layout!=='list');
@@ -1508,13 +1507,44 @@ function setFull(on,fromPop){if(MUI&&on&&!VW.full)setTimeout(()=>{muiUi(true);cl
   if(!on&&!docked())loupeOff();
   if(!on&&!docked()&&SET.mkeep!=='proj'){MEAS.store.clear();for(const p of panes)p.ms=null;}   // вышли из просмотра — размеры забываются (кроме «пока открыт проект»)
   VW.full=on;
-  if(on){try{history.pushState({dxfv:1},'');}catch(e){}}
-  else if(!fromPop&&history.state&&history.state.dxfv){ignorePop=true;history.back();}
+  if(on)layOpen('full',()=>setFull(false,true));else if(!fromPop)layClosed('full');
   if(!on&&!docked()){closePairPanel();for(const p of panes)p.clear();VW.set=[];}
   placeViewer();
   if(!on){markCurrent(view[VW.idx]);setTimeout(pumpThumbs,0);}
 }
-window.addEventListener('popstate',()=>{if(ignorePop){ignorePop=false;return;}if(VW.full)setFull(false,true);});
+/* ---------- Окна поверх основного и «Назад» ----------
+   Каждое окно, меню, панель или экран поверх основного — своя запись в истории (pushState при открытии, в ответ на действие).
+   «Назад» (жест на телефоне) снимает верхнюю запись и закрывает только это окно; Esc, ✕, «Закрыть», щелчок мимо закрывают
+   окно сами — тогда снимаем его запись (и записи окон над ним) одним history.go(-n). В ответ на «Назад» pushState не вызывается
+   никогда (Chrome на Android считает это ловушкой и закрывает приложение): окна, появившиеся при обработке «Назад», записи не получают. */
+const LAY=[];let LAYIGN=0,LAYGO=0,LAYPOP=false;
+const LAYRANK={cmp:0,full:1,ov:2};   // экраны ниже окон: «Назад» сначала закрывает окно, потом наложение, просмотр, сравнение папок
+function layOpen(id,close){if(LAYPOP||LAY.some(l=>l.id===id))return;const r=LAYRANK[id]??3;let i=LAY.length;while(i>0&&(LAYRANK[LAY[i-1].id]??3)>r)i--;
+  LAY.splice(i,0,{id,close});try{history.pushState({dxfv:1,lay:id},'');}catch(e){}}
+function layClosed(id){const i=LAY.findIndex(l=>l.id===id);if(i<0)return;const up=LAY.splice(i);for(const l of up.slice(1).reverse())try{l.close();}catch(e){}
+  if(!LAYGO)queueMicrotask(()=>{const n=LAYGO;LAYGO=0;if(n){LAYIGN++;history.go(-n);}});LAYGO+=up.length;}
+window.addEventListener('popstate',()=>{if(LAYIGN){LAYIGN--;return;}
+  const l=LAY.pop();if(!l)return;LAYPOP=true;try{l.close();}catch(e){}layScan();setTimeout(()=>{LAYPOP=false;layScan();},0);});
+/* что считается окном: [имя, открыто?, закрыть] */
+const layVis=id=>{const e=$(id);return !!e&&!e.hidden&&e.getClientRects().length>0;};
+const LAYW=[
+  ...['setPanel','logPanel','histPanel','helpPanel','noteBox','pinPanel','cmpPanel','onlyPanel','rulesPanel','pairPanel','pickPanel','tblPanel','ovList',
+      'openMenu','shareMenu','xfMenu','pngMenu','tblColMenu','mtMenu'].map(id=>[id,()=>layVis(id),()=>{
+        if(id==='pickPanel')pickClose();else if(id==='pairPanel')closePairPanel();else if(id==='mtMenu'){MTM=false;$(id).hidden=true;}
+        else{$(id).hidden=true;if(id==='tblPanel')TBL.tok++;}}]),
+  ['sheet',()=>document.body.classList.contains('mui-sheet'),()=>document.body.classList.remove('mui-sheet')],
+  ['treeM',()=>treeMobile&&innerWidth<760&&!$('tree').hidden,()=>{treeMobile=false;renderTree();}],
+  ['ov',()=>!$('ovBar').hidden&&!!OV,()=>ovEnd()],
+  ['cmp',()=>!!CMP&&!$('cmpBar').hidden,()=>cmpEnd()]];
+const LAYON=new Set();
+function layScan(){const op=[],cl=[];
+  for(const [id,vis,close] of LAYW){const v=vis();if(v===LAYON.has(id))continue;if(v){LAYON.add(id);op.push([id,close]);}else{LAYON.delete(id);cl.push(id);}}
+  if(!op.length){for(const id of cl)layClosed(id);return;}
+  // одно окно сменилось другим (☆ → ⚙): запись верхнего окна переиспользуется — без «назад + вперёд»
+  if(cl.length===1&&op.length===1&&LAY.length&&LAY[LAY.length-1].id===cl[0]&&!LAYPOP){LAY[LAY.length-1]={id:op[0][0],close:op[0][1]};try{history.replaceState({dxfv:1,lay:op[0][0]},'');}catch(e){}return;}
+  if(cl.some(id=>LAY.some(l=>l.id===id))){for(const id of cl)layClosed(id);setTimeout(()=>{for(const [id,c] of op)if(LAYON.has(id))layOpen(id,c);},60);return;}
+  for(const [id,c] of op)layOpen(id,c);}
+new MutationObserver(()=>layScan()).observe(document.body,{attributes:true,attributeFilter:['hidden','class'],subtree:true,childList:true});
 window.addEventListener('resize',()=>{if(document.body.classList.contains('explorer')!==docked()){placeViewer();if(docked()&&VW.idx>=0&&!VW.set.length)showItem(VW.idx);}});
 const setLayout=l=>{if(SET.layout===l)return;SET.layout=l;saveSet();placeViewer();markCurrent(view[VW.idx]);};
 $('btnGrid').onclick=()=>setLayout('grid');$('btnList').onclick=()=>setLayout('list');
