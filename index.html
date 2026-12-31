@@ -124,7 +124,8 @@ body.kbtree .tr.sel{outline:2px solid var(--acc);outline-offset:-2px}
 .tree-h{display:flex;align-items:center;padding:4px 8px 6px;color:var(--mut);font-size:12px;border-bottom:1px solid var(--line2);margin-bottom:4px}
 .tree-h .sp{flex:1}
 #workBody{padding-bottom:6px;margin-bottom:4px;border-bottom:1px solid var(--line2)}#workBody:empty{display:none}
-.wr .tn{display:flex;gap:4px;align-items:center}.wr.root .tn{font-weight:600}.wr.here{background:var(--on)}.wr.opened .tn{font-weight:600}.wr.opened .tn::after{content:'открыта';margin-left:6px;font-size:10px;color:var(--mut);font-weight:400}
+.wr .tn{display:flex;gap:4px;align-items:center}.wr .wcmp{visibility:hidden;padding:0 6px;min-height:0;font-size:12px;line-height:18px;margin-left:4px}.wr:hover .wcmp{visibility:visible}
+.wr .wab{font-size:10px;font-weight:700;border-radius:4px;padding:0 5px;margin-left:4px;color:#fff}.wr.wa .wab{background:#d9534f}.wr.wb .wab{background:#2ea44f}.wr.wb{box-shadow:inset 3px 0 #2ea44f}.wr.wa{box-shadow:inset 3px 0 #d9534f}.wr.root .tn{font-weight:600}.wr.here{background:var(--on)}.wr.opened .tn{font-weight:600}.wr.opened .tn::after{content:'открыта';margin-left:6px;font-size:10px;color:var(--mut);font-weight:400}
 .wr .wx{visibility:hidden;padding:0 5px;font-size:11px;color:var(--mut);background:none;border:none}.wr:hover .wx{visibility:visible}.wr .wx:hover{color:var(--fg)}
 .wr .wperm{font-size:11px;padding:1px 6px;margin-left:4px}.wr .wmsg{color:var(--mut);font-size:11px;padding-left:4px;white-space:normal}.wr.wait .tn{color:var(--mut)}
 .verblk{display:flex;flex-direction:column;line-height:1.3;color:var(--mut);padding:0 2px 8px}.verblk .copyr{font-size:11px;margin-top:3px}
@@ -358,7 +359,7 @@ body.mui #status.flash{pointer-events:none;position:fixed;left:50%;transform:tra
 </head>
 <body>
 <header>
-  <div class="brand">DXF <small>+PDF · v4.11.4</small></div>
+  <div class="brand">DXF <small>+PDF · v4.12</small></div>
   <!-- открыть -->
   <span class="grp">
     <span class="mwrap"><button id="btnOpen" title="Открыть папку или файлы">📂 <span class="lbl a">Открыть</span> ▾</button>
@@ -658,7 +659,8 @@ body.mui #status.flash{pointer-events:none;position:fixed;left:50%;transform:tra
   <ul><li><b>Щелчок по папке заказа</b> — открыть её, без окна выбора Chrome. Дерево одно, как в Проводнике: открытая папка помечена «открыта» (рядом — сколько в ней DXF и PDF), а строка, где вы сейчас, подсвечена. Переходите в подпапку щелчком в дереве, значком папки в списке или по пути в строке состояния — дерево раскрывается следом.</li>
   <li>Путь в строке состояния начинается от рабочей папки: щелчок по любой папке пути открывает её.</li>
   <li><b>Обновление дерева:</b> ⟳ / <kbd>F5</kbd> и автообновление (⚙) перечитывают и раскрытые папки дерева — новые папки на сервере появляются, удалённые исчезают. Свернули и снова раскрыли ▸ — этот уровень тоже перечитывается.</li>
-  <li>Открыли конечную папку (например, PDF заказа) — первой стоит плитка <b>«.. наверх»</b>; она и <kbd>Backspace</kbd> открывают папку выше. Из заказа наверх — корень рабочей папки: заголовок «🗄 … — корень рабочей папки», крупные плитки заказов с голубым значком (обычные папки — жёлтые 📁), файлы не читаются (мгновенно); у заказа, из которого вышли, — «загружен · файлов: N». Заголовок закреплён и не уезжает при прокрутке. Внутри заказа (режим «По папкам») видны и папки без DXF/PDF — бледные, с подписью «нет DXF / PDF», как в Проводнике. Какие папки показывать, выбирается в строке над списком: <b>Папки: все · с DXF или PDF · с DXF · с PDF</b> (справа) (есть только там, где есть подпапки); на плитке папки — сколько в ней DXF и PDF (со вложенными). Заказ из рабочих папок всегда открывается с самого верха, а не в подпапке, где были в прошлый раз. После щелчка по дереву рабочих папок клавиши сразу работают в плитках: курсор стоит на первой папке, ← не уводит в дерево. Стрелки и <kbd>Enter</kbd> (или щелчок) — открыть заказ, фильтр по имени отбирает папки. Так можно ходить по заказам, не переходя в дерево. То же — щелчок по имени рабочей папки в строке пути.</li>
+  <li><b>⇆ у папки в дереве</b> (видна при наведении мыши) — сравнить открытую папку (А) с этой (Б); в дереве метки <b>А</b> и <b>Б</b>. Если открыто «Сравнить с…» или «Рядом с…», ⇆ добавляет файлы папки в список. У открытой папки, папок внутри и над ней, у самой рабочей папки ⇆ нет.</li>
+<li>Открыли конечную папку (например, PDF заказа) — первой стоит плитка <b>«.. наверх»</b>; она и <kbd>Backspace</kbd> открывают папку выше. Из заказа наверх — корень рабочей папки: заголовок «🗄 … — корень рабочей папки», крупные плитки заказов с голубым значком (обычные папки — жёлтые 📁), файлы не читаются (мгновенно); у заказа, из которого вышли, — «загружен · файлов: N». Заголовок закреплён и не уезжает при прокрутке. Внутри заказа (режим «По папкам») видны и папки без DXF/PDF — бледные, с подписью «нет DXF / PDF», как в Проводнике. Какие папки показывать, выбирается в строке над списком: <b>Папки: все · с DXF или PDF · с DXF · с PDF</b> (справа) (есть только там, где есть подпапки); на плитке папки — сколько в ней DXF и PDF (со вложенными). Заказ из рабочих папок всегда открывается с самого верха, а не в подпапке, где были в прошлый раз. После щелчка по дереву рабочих папок клавиши сразу работают в плитках: курсор стоит на первой папке, ← не уводит в дерево. Стрелки и <kbd>Enter</kbd> (или щелчок) — открыть заказ, фильтр по имени отбирает папки. Так можно ходить по заказам, не переходя в дерево. То же — щелчок по имени рабочей папки в строке пути.</li>
   <li><b>свернуть</b> над деревом — всё дерево до первого уровня; свёрнутое остаётся свёрнутым (дерево само путь не раскрывает, пока вы не перейдёте в другую папку). <b>развернуть</b> — открытый заказ со всеми вложенными (до 3 уровней, не больше 300 папок); если заказ не открыт — рабочие папки на уровень глубже. <kbd>Ctrl</kbd>+щелчок по ▸ / ▾ — любая папка со всеми вложенными.</li>
   <li>Если щёлкнуть другую папку, пока предыдущая ещё читается с сервера, откроется та, что выбрана последней: прежнее чтение отменяется.</li>
   <li>Щелчок по подпапке <b>внутри открытого заказа</b> — перейти в неё (как в дереве «Папки»), без перечитывания.</li>
@@ -901,10 +903,11 @@ body.mui #status.flash{pointer-events:none;position:fixed;left:50%;transform:tra
 <tr><td><b>имя</b></td><td>содержимое то же, изменилась часть имени — в подсказке что именно: количество K1 → K2, материал, толщина (DXF), наименование (PDF)</td></tr>
 <tr><td><b>≈</b></td><td>файл пересохранён, но геометрия DXF та же (в пределах допуска; положение детали в файле не важно)</td></tr>
 <tr><td><b>≠</b></td><td>отличается: у DXF — геометрия (сколько мест), у PDF — содержимое</td></tr>
-<tr><td><b>⇢</b></td><td>переименован: пары с тем же обозначением нет, но такой же файл лежит там под другим именем (например …06 → …061)</td></tr>
+<tr><td><b>⇢</b></td><td>переименован: пары с тем же обозначением нет, но такой же файл (или DXF с тем же контуром) лежит там под другим именем (например …06 → …061)</td></tr>
 <tr><td><b>нов</b></td><td>в той папке такого файла нет</td></tr>
 <tr><td><b>Только там: N</b></td><td>файлы, которые есть только во второй папке</td></tr>
 </table>
+<p><b>Пары по контуру.</b> DXF без пары по номеру (у старых файлов номер другой или его нет) программа ищет среди оставшихся «только там»: сначала по габариту, потом по контуру. Тот же контур — «⇢ переименован», близкий (до 4 мест) — «≠ отличается» с пометкой «пара по контуру». Подбор идёт после основной проверки; в строке — «подбор пар по контуру N / M».</p>
 <ul>
 <li>Пока идёт проверка содержимого, значки полупрозрачные, вверху — «проверка N / M».</li>
 <li><b>Клик по значку</b> посередине строки (или по файлу справа) — открыть обе версии рядом; для двух DXF — сразу сравнение контуров. У «нов» для DXF — список похожих деталей, чтобы выбрать пару вручную.</li>
@@ -3024,7 +3027,7 @@ function renderLog(){
     `Проверено ${done} из ${items.length}. Файлы проверяются, когда их миниатюры появляются на экране, или кнопкой «Проверить все файлы».`;
 }
 $('btnLog').onclick=()=>openLog();
-const APP_VERSION='4.11.4',APP_DATE='26.12.2026';   // подставляются при сборке из шапки (head.part); VERSION в sw.js — та же
+const APP_VERSION='4.12',APP_DATE='31.12.2026';   // подставляются при сборке из шапки (head.part); VERSION в sw.js — та же
 $('verSet').textContent='Версия '+APP_VERSION+' от '+APP_DATE;{const h=$('helpVer');if(h)h.textContent='Версия '+APP_VERSION+' от '+APP_DATE;}
 $('setLog').onclick=()=>{$('setPanel').hidden=true;openLog();};
 $('noteBox').addEventListener('click',e=>{if(e.target.id==='noteBox')$('noteBox').hidden=true;});
@@ -3788,6 +3791,7 @@ const LAYW=[
 const LAYON=new Set();
 function layScan(){const op=[],cl=[];
   for(const [id,vis,close] of LAYW){const v=vis();if(v===LAYON.has(id))continue;if(v){LAYON.add(id);op.push([id,close]);}else{LAYON.delete(id);cl.push(id);}}
+  if((op.some(x=>x[0]==='pickPanel')||cl.includes('pickPanel'))&&typeof workRender==='function')setTimeout(workRender,0);   // ⇆ в дереве: в «Сравнить с…» — добавить папку
   if(!op.length){for(const id of cl)layClosed(id);return;}
   // одно окно сменилось другим (☆ → ⚙): запись верхнего окна переиспользуется — без «назад + вперёд»
   if(cl.length===1&&op.length===1&&LAY.length&&LAY[LAY.length-1].id===cl[0]&&!LAYPOP){LAY[LAY.length-1]={id:op[0][0],close:op[0][1]};try{history.replaceState({dxfv:1,lay:op[0][0]},'');}catch(e){}return;}
@@ -5333,7 +5337,7 @@ function nameParts(it){
   let m=/^(.*?)-([^-]+)-(\d+(?:[.,]\d+)?)-[kKкК](\d+)$/.exec(b);
   if(m)return {desig:m[1],mat:m[2],thk:m[3].replace(',','.'),qty:m[4]};
   // старые имена: «… Основа_Ст3_S10-1шт»
-  const q=/(\d+)\s*шт/i.exec(b),t=/(?:^|[\s_-])[SsСс](\d+(?:[.,]\d+)?)(?=$|[\s_-])/.exec(b),mt=/(?:^|[\s_-])((?:Ст|St|AISI|Cynk|Al|08пс|09Г2С|65Г|Zn)[\w.]*)/i.exec(b);
+  const q=/(\d+)\s*шт/i.exec(b),t=/(?:^|[\s_-])[SsСс](\d+(?:[.,]\d+)?)(?=$|[\s_-])/.exec(b),mt=/(?:^|[\s_-])((?:Ст(?=\d)|St(?=\d|[\s_-]|$)|AISI|Cynk|Al(?=[\d\s_.-]|$)|08пс|09Г2С|65Г|Zn)[\w.]*)/i.exec(b);   // «Ст3», но не «старый»
   const d=/^(\S*\d[\S]*?)(?=[\s_]|-[^\d]|$)/.exec(b);
   return {desig:d?d[1]:b,mat:mt?mt[1]:'',thk:t?t[1].replace(',','.'):'',qty:q?q[1]:''};
 }
@@ -5387,6 +5391,7 @@ function cmpSet(arr,name,rid,opt={}){
     map.set(a,{st:!ch.length&&best.file.size===a.file.size?'same':'diff',b:best,others:c,ch,why:ch.length?chText(ch):'',pend:true});
   }
   CMP={name,rid,items:bItems,map,onlyB:bItems.filter(b=>!used.has(b)),filter:'',scope:curDir,src:{arr,name,rid,h:opt.h||null}};
+  if(typeof WORK!=='undefined'){if(!opt.refresh){WORK.cmpB=WORK.cmpPend||null;WORK.cmpPend=null;}if(!WORK.cmpB)setTimeout(workFindB,0);setTimeout(workRender,0);}
   if(keep){Object.assign(CMP,keep);$('cmpFilter').value=CMP.filter||'';}else $('cmpFilter').value='';
   {const c=SET.layout==='list'?SET.capList:SET.capGrid;for(const b of bItems)b.meta.textContent=capText(b,c);}
   updCmp();applyFilter();
@@ -5435,6 +5440,27 @@ async function cmpDeep(C){
     try{await findRen(a,c,pool);}catch(e){}
     tick(a);
   }
+  // пары по геометрии: номера у старых файлов другие или их нет — DXF без пары ищем среди оставшихся «только там» по контуру.
+  // Сначала отбор по габариту (±1 % / 1 мм), потом сравнение контуров: тот же контур — «переименован», близкий (до 4 мест) — пара с отличиями
+  {const loneD=lone.filter(([a,c])=>!c.b&&a.type==='dxf'),poolD=pool.filter(b=>b.type==='dxf');
+   if(loneD.length&&poolD.length&&loneD.length<=200&&poolD.length<=400){
+    C.deep={n:loneD.length,done:0,geo:true};updCmp();
+    const dims=async it=>{const d=await getDoc(it);const b=d&&d.bbox;if(!b)return null;const w=b[2]-b[0],h=b[3]-b[1];return {d,w:Math.max(w,h),h:Math.min(w,h)};};
+    const PB=[];for(const b of poolD){if(CMP!==C)return;try{const m=await dims(b);if(m)PB.push({b,...m});}catch(e){}}
+    const near=(x,y)=>Math.abs(x-y)<=Math.max(1,0.01*Math.max(x,y));
+    for(const [a,c] of loneD){if(CMP!==C)return;
+      try{const m=await dims(a);if(m){
+        const cand=PB.filter(q=>!q.used&&near(q.w,m.w)&&near(q.h,m.h)).sort((x,y)=>Math.abs(x.w-m.w)+Math.abs(x.h-m.h)-Math.abs(y.w-m.w)-Math.abs(y.h-m.h)).slice(0,4);
+        let best=null;for(const q of cand){const r=await geoCompare(m.d,q.d,SET.tol);if(CMP!==C)return;const n=r.same?0:(r.clusters||[]).length;
+          if((r.same||r.mirSame||n<=4)&&(!best||n<best.n||(n===best.n&&r.same&&!best.r.same)))best={q,r,n};if(r.same)break;}
+        if(best){const b=best.q.b,r=best.r;best.q.used=true;c.b=b;c.ch=nameChanges(a,b);c.gpick=true;c.geo=best.n;
+          const i=C.onlyB.indexOf(b);if(i>=0)C.onlyB.splice(i,1);const j=pool.indexOf(b);if(j>=0)pool.splice(j,1);
+          if(r.same){c.st='ren';c.why='пара по контуру: '+(r.mir?'зеркальная, ':'')+'геометрия та же, имя другое';}
+          else if(r.mirSame){c.st='diff';c.mir=true;c.why='пара по контуру: зеркальная деталь (отражённая совпадает)';}
+          else{c.st='diff';c.why='пара по контуру (номер другой): геометрия отличается, мест '+best.n;}
+          updBadge(a);}}}catch(e){}
+      C.deep.done++;if(C.deep.done%5===0)updCmp();}
+   }else if(loneD.length&&poolD.length)olog('info','Пары по контуру не подбирались: слишком много файлов без пары ('+loneD.length+' здесь, '+poolD.length+' там)');}
   C.deep=null;updCmp();if(CMP&&CMP.filter)applyFilter();else if(CMP)scheduleCmpRows();
 }
 const CMP_TXT={same:'=',name:'имя',geo:'≈',diff:'≠',ren:'⇢',new:'здесь'};   // new — файл есть только здесь (пары там нет), к дате отношения не имеет
@@ -5444,6 +5470,7 @@ function cmpShort(a,c){
   if(!c||!c.b||(c.pend&&CMP&&CMP.deep))return '';
   const b=c.b,out=[];
   for(const x of c.ch||[])out.push(x.k==='name'?'имя: '+nameDiffTxt(a.name,b.name):(PART_N[x.k]||'имя')+': здесь '+x.to+', там '+x.from);
+  if(c.gpick)out.unshift('пара по контуру');
   if(c.st==='diff')out.push(a.type==='dxf'&&b.type==='dxf'?(c.mir?'зеркальная деталь':c.geo?'геометрия: мест '+c.geo:'геометрия другая'):'содержимое другое');
   if(c.st==='geo')out.push('геометрия та же');
   if(c.st==='diff'||c.st==='geo'){
@@ -5499,7 +5526,7 @@ function updCmp(){
   $('cmpInfo').innerHTML='';const s=document.createElement('span');
   const part=(k,t)=>n[k]?' · <b>'+CMP_TXT[k]+' '+n[k]+'</b> '+t:'';
   s.innerHTML=(part('same','одинаковые')+part('name','имя изменено')+part('geo','пересохранены')+part('diff','отличаются')+part('ren','переименованы')+part('new','только здесь')).slice(3)+
-    (CMP.deep?' · <i>проверка '+CMP.deep.done+' / '+CMP.deep.n+'…</i>':'');
+    (CMP.deep?' · <i>'+(CMP.deep.geo?'подбор пар по контуру ':'проверка ')+CMP.deep.done+' / '+CMP.deep.n+'…</i>':'');
   const P=document.createElement('div');P.id='cmpPaths';P.innerHTML='<div><span class="cpk">здесь:</span> <b></b></div><div><span class="cpk">там:</span> <b></b></div>';
   const bb=P.querySelectorAll('b');bb[0].textContent=cmpHere();bb[1].textContent=CMP.path||CMP.name;
   if(CMP.filter||SET.cmp2===false)$('cmpInfo').appendChild(P);   // две панели — пути над колонками, здесь только итог
@@ -5516,7 +5543,7 @@ function dirOfP(x){   // папка файла: полный путь, если 
   return parts.join(' / ')||x.rootName||'';
 }
 let cmpRowsT=0;function scheduleCmpRows(){clearTimeout(cmpRowsT);cmpRowsT=setTimeout(()=>{if(CMP&&!CMP.filter)applyFilter();},120);}   // статусы уточнились — перерисовать строки
-function cmpEnd(){document.querySelectorAll('.tile').forEach(t=>{if(t._it&&t._it.cmpB)t.remove();});CMP=null;if(VW.cmp&&!VW.cmp.manual){VW.cmp=null;if(VW.idx>=0&&viewerShown())showItem(VW.idx);}updCmp();applyFilter();}
+function cmpEnd(){document.querySelectorAll('.tile').forEach(t=>{if(t._it&&t._it.cmpB)t.remove();});CMP=null;if(typeof WORK!=='undefined'){WORK.cmpB=null;setTimeout(workRender,0);}if(VW.cmp&&!VW.cmp.manual){VW.cmp=null;if(VW.idx>=0&&viewerShown())showItem(VW.idx);}updCmp();applyFilter();}
 function cmpOpen(a,b,manual){
   const i=view.indexOf(a);if(i>=0){VW.idx=i;markCurrent(a);}
   // 2-й монитор: левая версия — здесь, правая — на втором экране (кроме сравнения контуров DXF — оно в одном окне)
@@ -6137,6 +6164,10 @@ function workRender(){
     const r=document.createElement('div');r.className='tr wr'+(n.root?' root':'')+(workIsHere(n)?' here':'')+(workIsOpened(n)?' opened':'')+(n.busy?' wait':'');r.style.paddingLeft=(4+depth*14)+'px';
     r.title=[workRootOf(n).name].concat(n.path).join(' / ')+(n.root&&!n.path.length?'':workIsHere(n)?' — вы здесь':workIsOpened(n)||workInside(n)?' — перейти':' — щелчок: открыть');
     r.innerHTML='<span class="cr"></span><span class="tn"></span><span class="tc"></span>';r.children[2].textContent=workCount(n);const can=n.root?n.perm==='granted':true;
+    {const ab=workAB(n);if(ab){r.classList.add('w'+ab);const g=document.createElement('span');g.className='wab';g.textContent=ab==='a'?'А':'Б';g.title=ab==='a'?'Сравнение: папка А — открытая':'Сравнение: папка Б — с ней сравнивается';r.insertBefore(g,r.children[2]);}}
+    {const m=workCmpMode(n);if(m){const c=document.createElement('button');c.className='wcmp';c.textContent='⇆';
+      c.title=m==='pick'?'Добавить файлы этой папки в «'+(PICK.a&&PICK.a.type==='pdf'?'Рядом с':'Сравнить с')+'…»':'Сравнить открытую папку с этой';
+      c.onclick=e=>{e.stopPropagation();workCmp(n,m);};r.insertBefore(c,r.children[2]);}}
     r.children[0].textContent=n.busy?'…':(n.kids&&!n.kids.length)?'':(n.open&&n.kids?'▾':'▸');
     const tn=r.children[1];tn.textContent=(n.root?'🗄 ':'')+n.name;
     if(n.root&&n.perm!=='granted'){const b=document.createElement('button');b.className='wperm';b.textContent='🔓 разрешить';b.title='Chrome спрашивает разрешение на эту папку один раз за запуск (в установленном приложении можно выбрать «Разрешать всегда»)';b.onclick=e=>{e.stopPropagation();workPerm(n);};tn.appendChild(b);}
@@ -6153,6 +6184,22 @@ function workRender(){
   for(const w of WORK.list)row(w,0);
 }
 $('workAdd').onclick=()=>workAdd();
+/* этап 2: сравнение из дерева. ⇆ у папки: открыто окно «Сравнить с…» / «Рядом с…» — добавить её файлы туда;
+   иначе — сравнить открытую папку (А) с этой (Б). Свою папку, папку внутри неё или над ней выбрать нельзя; корень — тоже (весь сервер) */
+function workAnc(n){const c=WORK.cur;if(!c||c.id!==workRootOf(n).id)return false;return n.path.length<=c.path.length&&n.path.every((x,i)=>x===c.path[i]);}
+function workCmpMode(n){if(n.root||!n.h)return null;if(layVis('pickPanel')&&PICK.a)return 'pick';
+  if(!REFR.h||!items.length)return null;if(workIsOpened(n)||workInside(n)||workAnc(n))return null;return 'cmp';}
+async function workCmp(n,m){
+  if(m==='pick'){const out=[];$('pickInfo').textContent='Чтение «'+n.name+'»…';try{await walkTop(n.h,out,' (для «Сравнить с…»)',true);}catch(e){flash('Папка «'+n.name+'» не читается: '+errTxt(e));return;}await pickAddFiles(out,n.name);return;}
+  olog('info','Сравнить с папкой из рабочих: '+[workRootOf(n).name].concat(n.path).join(' / '));
+  WORK.cmpPend={id:workRootOf(n).id,path:n.path.slice()};if(VW.full)setFull(false);
+  await cmpFromHandle(n.h,null,[workRootOf(n).name].concat(n.path).join(' / '));workRender();}
+function workAB(n){if(!CMP)return null;const b=WORK.cmpB;if(b&&b.id===workRootOf(n).id&&b.path.length===n.path.length&&b.path.every((x,i)=>x===n.path[i]))return 'b';
+  if(workIsHere(n)&&!WBR)return 'a';return null;}
+async function workFindB(){   // сравнение начато не из дерева — найти папку Б в рабочих папках, чтобы подсветить
+  const cs=CMP,h=cs&&cs.src&&cs.src.h;if(!h||!WORK.list.length)return;
+  for(const w of WORK.list){if(w.perm!=='granted')continue;let p=null;try{p=await withTO(w.h.isSameEntry(h),1500)?[]:await withTO(w.h.resolve(h),2000);}catch(e){p=null;}
+    if(p&&CMP===cs){WORK.cmpB={id:w.id,path:p};workRender();return;}}}
 /* развернуть / свернуть.
    «свернуть» — всё дерево до первого уровня (свёрнутое остаётся свёрнутым, дерево его само не раскрывает);
    «развернуть» — открытый заказ со всеми вложенными (не глубже 3 уровней и не больше 300 папок — сервер целиком не перебирается);
