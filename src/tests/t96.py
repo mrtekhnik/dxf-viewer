@@ -38,6 +38,11 @@ async def main():
       await pg.evaluate("[...document.querySelectorAll('#workBody .wr')].find(r=>r.textContent.includes('Архив')).querySelector('.wcmp').click();0"); await pg.wait_for_timeout(1500)
       n1=await pg.evaluate("[PICK.list.length,PICK.list.map(r=>r.it.path)]"); print('добавлено',n1)
       if n1[0]<=n0 and not any('Старое' in x for x in n1[1]): errs.append('файлы папки не добавились: '+str(n1))
+      # ⚙ «⇆ в дереве: скрыть» — кнопок нет
+      await pg.evaluate("pickClose();$('sWcmp').value='0';$('sWcmp').dispatchEvent(new Event('change'));0"); await pg.wait_for_timeout(300)
+      n=await pg.evaluate("document.querySelectorAll('#workBody .wcmp').length"); print('⇆ после «скрыть»',n)
+      if n: errs.append('⇆ не скрылась: '+str(n))
+      await pg.evaluate("$('sWcmp').value='1';$('sWcmp').dispatchEvent(new Event('change'));0")
       await b.close()
   finally: srv.terminate()
   print('errors',errs)

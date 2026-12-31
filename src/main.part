@@ -2015,6 +2015,7 @@ $('sLoupe').value=['s','m','l'].includes(SET.loupe)?SET.loupe:'m';$('sLoupe').on
 $('sPngClip').value=SET.pngClip?'1':'0';$('sPngClip').onchange=e=>{SET.pngClip=e.target.value==='1';saveSet();};
 $('sDims').onchange=e=>{SET.dims=e.target.value==='1';saveSet();panes.forEach(p=>p.draw());};
 $('sCmpGeo').onchange=e=>{SET.cmpGeo=e.target.value==='1';saveSet();};
+$('sWcmp').value=SET.wcmp===false?'0':'1';$('sWcmp').onchange=e=>{SET.wcmp=e.target.value==='1';saveSet();if(typeof workRender==='function')workRender();};
 $('sCmpMir').value=SET.cmpMir?'1':'0';$('sCmpMir').onchange=e=>{SET.cmpMir=e.target.value==='1';saveSet();if(OV&&OV.res)ovStart(null,true);};
 $('sBlink').onchange=e=>{SET.blink=e.target.value==='1';saveSet();};
 $('sLineK').onchange=e=>{SET.lineK=+e.target.value;SET.lw=false;saveSet();panes.forEach(p=>p.draw());updateBar();};
@@ -3476,7 +3477,7 @@ function pickDesigScore(a,b){const x=(nameParts(a).desig||'').toLowerCase(),y=(n
   let i=0;while(i<x.length&&i<y.length&&x[i]===y[i])i++;return Math.min(0.9,i/Math.max(x.length,y.length));}
 async function pickOpen(a){
   a=a||curItem();if(!a||(a.type!=='dxf'&&a.type!=='pdf'))return;
-  PICK.a=a;const tok=++PICK.tok;$('pickPanel').hidden=false;$('pickQ').value='';
+  PICK.a=a;const tok=++PICK.tok;$('pickPanel').hidden=false;$('pickQ').value='';if(typeof workRender==='function')workRender();   // ⇆ в дереве — «добавить в список»
   const pdf=a.type==='pdf';$('pickTitle').textContent=pdf?'Рядом с…':'Сравнить с…';$('pickInput').accept=pdf?'.pdf':'.dxf';$('pickFile').title=pdf?'Любой PDF — с сервера, из архива, из другой папки':'Любой DXF — с сервера, из архива, с диска';
   $('pickFor').textContent='для: '+a.path;$('pickFor').title=a.path;
   if(pdf){const lb=PICK.last.get(a.key);
@@ -3506,7 +3507,7 @@ function pickRender(){
     d.onclick=()=>pickGo(r.it);L.appendChild(d);}
 }
 function pickGo(b){const a=PICK.a;pickClose();if(!a)return;cmpOpen(a,b,true);}
-function pickClose(){PICK.tok++;$('pickPanel').hidden=true;}
+function pickClose(){PICK.tok++;$('pickPanel').hidden=true;if(typeof workRender==='function')setTimeout(workRender,0);}
 $('vWith').onclick=()=>pickOpen();
 $('pickClose').onclick=pickClose;$('pickQ').oninput=pickRender;
 $('pickFile').onclick=()=>$('pickInput').click();
@@ -3915,7 +3916,7 @@ function workRender(){
     {const ab=workAB(n);if(ab){r.classList.add('w'+ab);const g=document.createElement('span');g.className='wab';g.textContent=ab==='a'?'А':'Б';g.title=ab==='a'?'Сравнение: папка А — открытая':'Сравнение: папка Б — с ней сравнивается';r.insertBefore(g,r.children[2]);}}
     {const m=workCmpMode(n);if(m){const c=document.createElement('button');c.className='wcmp';c.textContent='⇆';
       c.title=m==='pick'?'Добавить файлы этой папки в «'+(PICK.a&&PICK.a.type==='pdf'?'Рядом с':'Сравнить с')+'…»':'Сравнить открытую папку с этой';
-      c.onclick=e=>{e.stopPropagation();workCmp(n,m);};r.insertBefore(c,r.children[2]);}}
+      c.onclick=e=>{e.stopPropagation();const m2=workCmpMode(n);if(m2)workCmp(n,m2);};r.insertBefore(c,r.children[2]);}}   // режим — на момент нажатия
     r.children[0].textContent=n.busy?'…':(n.kids&&!n.kids.length)?'':(n.open&&n.kids?'▾':'▸');
     const tn=r.children[1];tn.textContent=(n.root?'🗄 ':'')+n.name;
     if(n.root&&n.perm!=='granted'){const b=document.createElement('button');b.className='wperm';b.textContent='🔓 разрешить';b.title='Chrome спрашивает разрешение на эту папку один раз за запуск (в установленном приложении можно выбрать «Разрешать всегда»)';b.onclick=e=>{e.stopPropagation();workPerm(n);};tn.appendChild(b);}
@@ -3935,7 +3936,7 @@ $('workAdd').onclick=()=>workAdd();
 /* этап 2: сравнение из дерева. ⇆ у папки: открыто окно «Сравнить с…» / «Рядом с…» — добавить её файлы туда;
    иначе — сравнить открытую папку (А) с этой (Б). Свою папку, папку внутри неё или над ней выбрать нельзя; корень — тоже (весь сервер) */
 function workAnc(n){const c=WORK.cur;if(!c||c.id!==workRootOf(n).id)return false;return n.path.length<=c.path.length&&n.path.every((x,i)=>x===c.path[i]);}
-function workCmpMode(n){if(n.root||!n.h)return null;if(layVis('pickPanel')&&PICK.a)return 'pick';
+function workCmpMode(n){if(SET.wcmp===false||n.root||!n.h)return null;if(layVis('pickPanel')&&PICK.a)return 'pick';   // ⚙ «⇆ в дереве: скрыть» — кнопки нет
   if(!REFR.h||!items.length)return null;if(workIsOpened(n)||workInside(n)||workAnc(n))return null;return 'cmp';}
 async function workCmp(n,m){
   if(m==='pick'){const out=[];$('pickInfo').textContent='Чтение «'+n.name+'»…';try{await walkTop(n.h,out,' (для «Сравнить с…»)',true);}catch(e){flash('Папка «'+n.name+'» не читается: '+errTxt(e));return;}await pickAddFiles(out,n.name);return;}

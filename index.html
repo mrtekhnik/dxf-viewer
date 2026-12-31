@@ -359,7 +359,7 @@ body.mui #status.flash{pointer-events:none;position:fixed;left:50%;transform:tra
 </head>
 <body>
 <header>
-  <div class="brand">DXF <small>+PDF · v4.12</small></div>
+  <div class="brand">DXF <small>+PDF · v4.12.1</small></div>
   <!-- открыть -->
   <span class="grp">
     <span class="mwrap"><button id="btnOpen" title="Открыть папку или файлы">📂 <span class="lbl a">Открыть</span> ▾</button>
@@ -566,6 +566,7 @@ body.mui #status.flash{pointer-events:none;position:fixed;left:50%;transform:tra
   <div class="set-row"><span>Картинка PNG</span><select id="sPngClip"><option value="0">только сохранять файлом</option><option value="1">сохранять и копировать в буфер обмена</option></select></div>
   <div class="set-row"><span>Размеры в DXF</span><select id="sDims"><option value="1">показывать</option><option value="0">скрыть</option></select></div>
   <div class="set-row"><span>Сравнение двух DXF</span><select id="sCmpGeo"><option value="1">сразу сравнивать контуры</option><option value="0">просто рядом</option></select></div>
+  <div class="set-row"><span>⇆ в дереве</span><select id="sWcmp"><option value="1">показывать</option><option value="0">скрыть</option></select></div>
   <div class="set-row"><span>Зеркальные детали при сравнении DXF</span><select id="sCmpMir"><option value="0">разные (для гибки это разные детали) — пометка «зеркальная»</option><option value="1">одинаковые (совмещать с отражением)</option></select></div>
   <div class="set-row"><span>Мигание в сравнении (пробел)</span><select id="sBlink"><option value="0">выключено</option><option value="1">включено: пробел — по очереди левая, правая, обе</option></select></div>
   <div class="set-row"><span>Открывать файл в сетке и списке</span><select id="sClick"><option value="2">двойным кликом (один клик — выделить)</option><option value="1">одним кликом</option></select></div>
@@ -659,7 +660,7 @@ body.mui #status.flash{pointer-events:none;position:fixed;left:50%;transform:tra
   <ul><li><b>Щелчок по папке заказа</b> — открыть её, без окна выбора Chrome. Дерево одно, как в Проводнике: открытая папка помечена «открыта» (рядом — сколько в ней DXF и PDF), а строка, где вы сейчас, подсвечена. Переходите в подпапку щелчком в дереве, значком папки в списке или по пути в строке состояния — дерево раскрывается следом.</li>
   <li>Путь в строке состояния начинается от рабочей папки: щелчок по любой папке пути открывает её.</li>
   <li><b>Обновление дерева:</b> ⟳ / <kbd>F5</kbd> и автообновление (⚙) перечитывают и раскрытые папки дерева — новые папки на сервере появляются, удалённые исчезают. Свернули и снова раскрыли ▸ — этот уровень тоже перечитывается.</li>
-  <li><b>⇆ у папки в дереве</b> (видна при наведении мыши) — сравнить открытую папку (А) с этой (Б); в дереве метки <b>А</b> и <b>Б</b>. Если открыто «Сравнить с…» или «Рядом с…», ⇆ добавляет файлы папки в список. У открытой папки, папок внутри и над ней, у самой рабочей папки ⇆ нет.</li>
+  <li><b>⇆ у папки в дереве</b> (видна при наведении мыши) — сравнить открытую папку (А) с этой (Б); в дереве метки <b>А</b> и <b>Б</b>. Если открыто «Сравнить с…» или «Рядом с…», ⇆ добавляет файлы папки в список. У открытой папки, папок внутри и над ней, у самой рабочей папки ⇆ нет. Убрать кнопку совсем — ⚙ «⇆ в дереве» → скрыть.</li>
 <li>Открыли конечную папку (например, PDF заказа) — первой стоит плитка <b>«.. наверх»</b>; она и <kbd>Backspace</kbd> открывают папку выше. Из заказа наверх — корень рабочей папки: заголовок «🗄 … — корень рабочей папки», крупные плитки заказов с голубым значком (обычные папки — жёлтые 📁), файлы не читаются (мгновенно); у заказа, из которого вышли, — «загружен · файлов: N». Заголовок закреплён и не уезжает при прокрутке. Внутри заказа (режим «По папкам») видны и папки без DXF/PDF — бледные, с подписью «нет DXF / PDF», как в Проводнике. Какие папки показывать, выбирается в строке над списком: <b>Папки: все · с DXF или PDF · с DXF · с PDF</b> (справа) (есть только там, где есть подпапки); на плитке папки — сколько в ней DXF и PDF (со вложенными). Заказ из рабочих папок всегда открывается с самого верха, а не в подпапке, где были в прошлый раз. После щелчка по дереву рабочих папок клавиши сразу работают в плитках: курсор стоит на первой папке, ← не уводит в дерево. Стрелки и <kbd>Enter</kbd> (или щелчок) — открыть заказ, фильтр по имени отбирает папки. Так можно ходить по заказам, не переходя в дерево. То же — щелчок по имени рабочей папки в строке пути.</li>
   <li><b>свернуть</b> над деревом — всё дерево до первого уровня; свёрнутое остаётся свёрнутым (дерево само путь не раскрывает, пока вы не перейдёте в другую папку). <b>развернуть</b> — открытый заказ со всеми вложенными (до 3 уровней, не больше 300 папок); если заказ не открыт — рабочие папки на уровень глубже. <kbd>Ctrl</kbd>+щелчок по ▸ / ▾ — любая папка со всеми вложенными.</li>
   <li>Если щёлкнуть другую папку, пока предыдущая ещё читается с сервера, откроется та, что выбрана последней: прежнее чтение отменяется.</li>
@@ -3027,7 +3028,7 @@ function renderLog(){
     `Проверено ${done} из ${items.length}. Файлы проверяются, когда их миниатюры появляются на экране, или кнопкой «Проверить все файлы».`;
 }
 $('btnLog').onclick=()=>openLog();
-const APP_VERSION='4.12',APP_DATE='31.12.2026';   // подставляются при сборке из шапки (head.part); VERSION в sw.js — та же
+const APP_VERSION='4.12.1',APP_DATE='31.12.2026';   // подставляются при сборке из шапки (head.part); VERSION в sw.js — та же
 $('verSet').textContent='Версия '+APP_VERSION+' от '+APP_DATE;{const h=$('helpVer');if(h)h.textContent='Версия '+APP_VERSION+' от '+APP_DATE;}
 $('setLog').onclick=()=>{$('setPanel').hidden=true;openLog();};
 $('noteBox').addEventListener('click',e=>{if(e.target.id==='noteBox')$('noteBox').hidden=true;});
@@ -4267,6 +4268,7 @@ $('sLoupe').value=['s','m','l'].includes(SET.loupe)?SET.loupe:'m';$('sLoupe').on
 $('sPngClip').value=SET.pngClip?'1':'0';$('sPngClip').onchange=e=>{SET.pngClip=e.target.value==='1';saveSet();};
 $('sDims').onchange=e=>{SET.dims=e.target.value==='1';saveSet();panes.forEach(p=>p.draw());};
 $('sCmpGeo').onchange=e=>{SET.cmpGeo=e.target.value==='1';saveSet();};
+$('sWcmp').value=SET.wcmp===false?'0':'1';$('sWcmp').onchange=e=>{SET.wcmp=e.target.value==='1';saveSet();if(typeof workRender==='function')workRender();};
 $('sCmpMir').value=SET.cmpMir?'1':'0';$('sCmpMir').onchange=e=>{SET.cmpMir=e.target.value==='1';saveSet();if(OV&&OV.res)ovStart(null,true);};
 $('sBlink').onchange=e=>{SET.blink=e.target.value==='1';saveSet();};
 $('sLineK').onchange=e=>{SET.lineK=+e.target.value;SET.lw=false;saveSet();panes.forEach(p=>p.draw());updateBar();};
@@ -5728,7 +5730,7 @@ function pickDesigScore(a,b){const x=(nameParts(a).desig||'').toLowerCase(),y=(n
   let i=0;while(i<x.length&&i<y.length&&x[i]===y[i])i++;return Math.min(0.9,i/Math.max(x.length,y.length));}
 async function pickOpen(a){
   a=a||curItem();if(!a||(a.type!=='dxf'&&a.type!=='pdf'))return;
-  PICK.a=a;const tok=++PICK.tok;$('pickPanel').hidden=false;$('pickQ').value='';
+  PICK.a=a;const tok=++PICK.tok;$('pickPanel').hidden=false;$('pickQ').value='';if(typeof workRender==='function')workRender();   // ⇆ в дереве — «добавить в список»
   const pdf=a.type==='pdf';$('pickTitle').textContent=pdf?'Рядом с…':'Сравнить с…';$('pickInput').accept=pdf?'.pdf':'.dxf';$('pickFile').title=pdf?'Любой PDF — с сервера, из архива, из другой папки':'Любой DXF — с сервера, из архива, с диска';
   $('pickFor').textContent='для: '+a.path;$('pickFor').title=a.path;
   if(pdf){const lb=PICK.last.get(a.key);
@@ -5758,7 +5760,7 @@ function pickRender(){
     d.onclick=()=>pickGo(r.it);L.appendChild(d);}
 }
 function pickGo(b){const a=PICK.a;pickClose();if(!a)return;cmpOpen(a,b,true);}
-function pickClose(){PICK.tok++;$('pickPanel').hidden=true;}
+function pickClose(){PICK.tok++;$('pickPanel').hidden=true;if(typeof workRender==='function')setTimeout(workRender,0);}
 $('vWith').onclick=()=>pickOpen();
 $('pickClose').onclick=pickClose;$('pickQ').oninput=pickRender;
 $('pickFile').onclick=()=>$('pickInput').click();
@@ -6167,7 +6169,7 @@ function workRender(){
     {const ab=workAB(n);if(ab){r.classList.add('w'+ab);const g=document.createElement('span');g.className='wab';g.textContent=ab==='a'?'А':'Б';g.title=ab==='a'?'Сравнение: папка А — открытая':'Сравнение: папка Б — с ней сравнивается';r.insertBefore(g,r.children[2]);}}
     {const m=workCmpMode(n);if(m){const c=document.createElement('button');c.className='wcmp';c.textContent='⇆';
       c.title=m==='pick'?'Добавить файлы этой папки в «'+(PICK.a&&PICK.a.type==='pdf'?'Рядом с':'Сравнить с')+'…»':'Сравнить открытую папку с этой';
-      c.onclick=e=>{e.stopPropagation();workCmp(n,m);};r.insertBefore(c,r.children[2]);}}
+      c.onclick=e=>{e.stopPropagation();const m2=workCmpMode(n);if(m2)workCmp(n,m2);};r.insertBefore(c,r.children[2]);}}   // режим — на момент нажатия
     r.children[0].textContent=n.busy?'…':(n.kids&&!n.kids.length)?'':(n.open&&n.kids?'▾':'▸');
     const tn=r.children[1];tn.textContent=(n.root?'🗄 ':'')+n.name;
     if(n.root&&n.perm!=='granted'){const b=document.createElement('button');b.className='wperm';b.textContent='🔓 разрешить';b.title='Chrome спрашивает разрешение на эту папку один раз за запуск (в установленном приложении можно выбрать «Разрешать всегда»)';b.onclick=e=>{e.stopPropagation();workPerm(n);};tn.appendChild(b);}
@@ -6187,7 +6189,7 @@ $('workAdd').onclick=()=>workAdd();
 /* этап 2: сравнение из дерева. ⇆ у папки: открыто окно «Сравнить с…» / «Рядом с…» — добавить её файлы туда;
    иначе — сравнить открытую папку (А) с этой (Б). Свою папку, папку внутри неё или над ней выбрать нельзя; корень — тоже (весь сервер) */
 function workAnc(n){const c=WORK.cur;if(!c||c.id!==workRootOf(n).id)return false;return n.path.length<=c.path.length&&n.path.every((x,i)=>x===c.path[i]);}
-function workCmpMode(n){if(n.root||!n.h)return null;if(layVis('pickPanel')&&PICK.a)return 'pick';
+function workCmpMode(n){if(SET.wcmp===false||n.root||!n.h)return null;if(layVis('pickPanel')&&PICK.a)return 'pick';   // ⚙ «⇆ в дереве: скрыть» — кнопки нет
   if(!REFR.h||!items.length)return null;if(workIsOpened(n)||workInside(n)||workAnc(n))return null;return 'cmp';}
 async function workCmp(n,m){
   if(m==='pick'){const out=[];$('pickInfo').textContent='Чтение «'+n.name+'»…';try{await walkTop(n.h,out,' (для «Сравнить с…»)',true);}catch(e){flash('Папка «'+n.name+'» не читается: '+errTxt(e));return;}await pickAddFiles(out,n.name);return;}
